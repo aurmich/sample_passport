@@ -2,19 +2,17 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
+use Illuminate\Foundation\Auth\Access\Authorizable;
 use Laravel\Passport\Client as BaseClient;
 use Spatie\Permission\Traits\HasRoles;
 
-class Client extends BaseClient implements Authorizable
+class Client extends BaseClient implements AuthorizableContract
 {
+    use Authorizable;
     use HasRoles;
 
-    /**
-     * Guard name per Spatie Permission
-     *
-     * @var string
-     */
+    /** @var string */
     public $guard_name = 'api';
 
     /**
@@ -23,19 +21,28 @@ class Client extends BaseClient implements Authorizable
      * @param  iterable<string>|string  $ability
      * @param  array<mixed>  $arguments
      */
+    #[\Override]
     public function can($ability, $arguments = []): bool
     {
         if (is_iterable($ability)) {
             foreach ($ability as $perm) {
-                if ($this->hasPermissionTo($perm)) {
-                    return true;
+                try {
+                    if ($this->hasPermissionTo($perm)) {
+                        return true;
+                    }
+                } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
+                    continue;
                 }
             }
 
             return false;
         }
 
-        return $this->hasPermissionTo($ability);
+        try {
+            return $this->hasPermissionTo($ability);
+        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
+            return false;
+        }
     }
 
     /**

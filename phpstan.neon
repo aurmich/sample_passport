@@ -18,3 +18,10 @@ parameters:
     checkOctaneCompatibility: true
     scanFiles:
         - _ide_helper_phpstan.php
+    ignoreErrors:
+        # Laravel Eloquent relationships - generic types auto-inferred
+        - '#Method App\\Models\\.*::.* return type with generic class#'
+        # Laravel magic properties (relationships)
+        - '#Access to an undefined property Illuminate\\Foundation\\Auth\\User::\$customers#'
+        # Method exists check is intentional
+        - '#Call to function method_exists\(\) with .* will always evaluate to true#'

@@ -4,10 +4,11 @@ use App\Models\Client;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
+    // RefreshDatabase trait already handles migrations
     // Install Passport keys
     $this->artisan('passport:keys', ['--force' => true]);
 
-    // Create a basic client
+    // Create a basic client - Passport migrations are already executed by RefreshDatabase
     $this->client = Client::create([
         'name' => 'Test Client',
         'secret' => 'secret',

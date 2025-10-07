@@ -54,9 +54,73 @@ curl -X GET http://localhost:8000/api/test \
 ## Configurazione Client OAuth2
 
 ### Creare Client di Test
+
+#### ⚠️ IMPORTANTE: Client con Owner
+
+Molte API richiedono che il client abbia un **owner** associato. Il comando standard crea client SENZA owner:
+
 ```bash
+# ❌ Crea client SENZA owner (potrebbe dare errore nelle API)
 php artisan passport:client --client
 ```
+
+**Soluzione Raccomandata:**
+
+**Metodo 1: Assegnare owner dopo creazione**
+```bash
+# 1. Crea il client
+php artisan passport:client --client
+
+# Output:
+# Client ID: 0199c091-2308-71ff-811a-747f2410b71c
+# Client Secret: cOEUPSSGtEJDF5tAwvyudjiyf6ZJNFGrzJ3XVAhS
+
+# 2. Assegna un owner via tinker
+php artisan tinker
+
+# In tinker:
+DB::table('oauth_clients')
+    ->where('id', '0199c091-2308-71ff-811a-747f2410b71c')
+    ->update([
+        'owner_type' => 'App\\Models\\User',
+        'owner_id' => 1,  // ID dell'utente proprietario
+    ]);
+exit
+```
+
+**Metodo 2: Creare client via codice (con owner)**
+```bash
+php artisan tinker
+
+# In tinker:
+$clientRepo = app(\Laravel\Passport\ClientRepository::class);
+$client = $clientRepo->create(
+    userId: 1,  // ✅ Owner ID
+    name: 'Test Client',
+    redirect: '',
+    personalAccess: false,
+    password: false,
+    confidential: true
+);
+
+echo "Client ID: {$client->id}\n";
+echo "Secret: {$client->secret}\n";
+exit
+```
+
+**Verifica che il client abbia owner:**
+```bash
+php artisan tinker
+
+$client = DB::table('oauth_clients')
+    ->where('id', 'YOUR-CLIENT-ID')
+    ->first();
+    
+echo "Owner Type: " . ($client->owner_type ?? 'NULL') . "\n";
+echo "Owner ID: " . ($client->owner_id ?? 'NULL') . "\n";
+```
+
+Vedi: [`docs/oauth-client-owner-requirement.md`](./oauth-client-owner-requirement.md) per dettagli completi.
 
 ### Lista Client Esistenti
 ```bash
@@ -82,11 +146,78 @@ php artisan passport:client
 
 ## Troubleshooting
 
+### Errore: "Client non ha un owner associato" (HTTP 401)
+
+**Problema:**
+```json
+{
+  "error": "Client non ha un owner associato"
+}
+```
+
+**Causa:** Il client OAuth2 non ha un owner (`owner_id` e `owner_type` sono NULL).
+
+**Soluzione:**
+```bash
+php artisan tinker
+
+# Assegna owner al client
+DB::table('oauth_clients')
+    ->where('id', 'YOUR-CLIENT-ID')
+    ->update([
+        'owner_type' => 'App\\Models\\User',
+        'owner_id' => 1,  # ID utente esistente
+    ]);
+exit
+
+# Ri-testa l'API
+php extras/create_survey_contacts.php
+```
+
+**Prevenzione:** Usa sempre il metodo che crea client con owner (vedi sezione precedente).
+
+Documentazione: [`docs/oauth-client-owner-requirement.md`](./oauth-client-owner-requirement.md)
+
+---
+
+### Errore: "invalid_client" (HTTP 401)
+
+**Problema:**
+```json
+{
+  "error": "invalid_client",
+  "error_description": "Client authentication failed"
+}
+```
+
+**Possibili cause:**
+1. **Client ID errato** - Non esiste nel database
+2. **Client Secret errato** - Non corrisponde all'hash nel database
+3. **Client revocato** - Il campo `revoked` è `true`
+
+**Verifica client nel database:**
+```bash
+php artisan tinker
+
+# Lista tutti i client
+DB::table('oauth_clients')
+    ->select('id', 'name', 'revoked')
+    ->get();
+
+# Verifica secret (con plain text da testare)
+$client = DB::table('oauth_clients')->where('id', 'CLIENT_ID')->first();
+password_verify('YOUR_PLAIN_SECRET', $client->secret);  // Deve essere true
+```
+
+**Soluzione:** Crea un nuovo client con credenziali corrette.
+
+---
+
 ### Route Non Trovate
 - Verificare che `bootstrap/app.php` includa `api: __DIR__.'/../routes/api.php'`
 - Eseguire `php artisan route:clear`
 
-### Errori di Autenticazione
+### Errori di Autenticazione Generici
 - Verificare che il client OAuth2 sia configurato correttamente
 - Controllare che il token sia valido e non scaduto
 - Verificare che il middleware `auth:api` sia applicato

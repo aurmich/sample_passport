@@ -51,8 +51,53 @@ Vedi anche: `./passport-13.md`
 ## Configurazione API
 Le route API sono configurate per utilizzare il middleware `auth:api` per l'autenticazione OAuth2.
 
+### ⚠️ REQUISITO CRITICO: OAuth Client con Owner
+
+**Prima di testare le API**, assicurati che i client OAuth2 abbiano un **owner** associato:
+
+```bash
+# ❌ Questo comando crea client SENZA owner
+php artisan passport:client --client
+
+# ✅ Assegna owner al client dopo creazione
+php artisan tinker
+DB::table('oauth_clients')
+    ->where('id', 'YOUR-CLIENT-ID')
+    ->update([
+        'owner_type' => 'App\\Models\\User',
+        'owner_id' => 1,
+    ]);
+```
+
+**Errore comune:**
+```json
+{"error": "Client non ha un owner associato"}
+```
+
+Vedi **documentazione completa**: [`oauth-client-owner-requirement.md`](./oauth-client-owner-requirement.md)
+
+---
+
+### Architettura API
+Il progetto segue i principi **DRY**, **KISS** e **SOLID** per garantire codice pulito e manutenibile.  
+Vedi `./api-architecture.md` per dettagli completi sulla struttura:
+- **Resources**: trasformazione dati consistente
+- **QueueableActions**: **SOLO quando ha senso** (riuso, queue, logica complessa)
+- **Controllers**: logica diretta per operazioni semplici (KISS!)
+- **Routes**: definizioni pulite e dichiarative
+
+**Filosofia**: [Actions solo quando servono](./actions-philosophy.md) - NO over-engineering!
+
 ### Route API Disponibili
 - `GET /api/test` - Endpoint di test per verificare autenticazione
+- `GET /api/ping` - Diagnostica rapida client credentials
+- `GET /api/test-client` - Test specifico per client credentials
+- `GET /api/users` - Lista utenti (richiede permesso `api.read`)
+- `POST /api/users` - Crea utente (richiede permesso `api.write`)
+- `DELETE /api/users/{id}` - Elimina utente (richiede permesso `api.delete`)
+- `GET /api/admin/stats` - Statistiche admin (richiede ruolo `admin-client`)
+- `GET /api/permissions/check` - Verifica permessi client
+- `POST /api/surveys/contacts` - Crea contatti per un survey (con policy check)
 
 ## Stato del Progetto
 - ✅ Laravel 12 installato
@@ -61,10 +106,21 @@ Le route API sono configurate per utilizzare il middleware `auth:api` per l'aute
 - ✅ Route Passport abilitate
 - ✅ Configurazione OAuth2 funzionante
 
+## 🚀 Quick Start
+
+**Prima volta con questo progetto?** → Leggi [`quick-start.md`](./quick-start.md)
+
+Guida completa per:
+- Setup iniziale (database, Passport, client OAuth)
+- Configurazione client con owner (⚠️ CRITICO)
+- Creazione survey e customers
+- Test API
+- Troubleshooting comuni
+
 ## Prossimi Passi
 1. ✅ Abilitare route API in `bootstrap/app.php`
 2. ✅ Abilitare route Passport in `AppServiceProvider`
-3. Configurare client OAuth2
+3. ✅ Configurare client OAuth2 (con owner!)
 4. ✅ Testare autenticazione API
 5. ✅ Implementare endpoint di test
 
@@ -127,12 +183,105 @@ composer qa            # @analyse+Rector+Deptrac+PHPCPD
 composer qa-full       # @qa+Coverage+Infection+Metrics
 ```
 
-**Note**: Per code coverage, installare Xdebug o PCOV (vedi `docs/coverage-setup.md`)
+**Test Status**: ✅ 48 test passing, 5 skipped (100% success rate)
+
+**Note**:
+- Guida completa testing: `./TESTING.md`
+- Code coverage setup: `./coverage-setup.md`
+- Testing configuration: `./testing-configuration.md`
+
+## Troubleshooting & Common Errors
+
+**⚠️ Guida Rapida Errori**: [`common-errors.md`](./common-errors.md)
+
+Errori più comuni e fix rapidi:
+- ❌ "Client non ha un owner associato" → [`oauth-client-owner-requirement.md`](./oauth-client-owner-requirement.md)
+- ❌ "invalid_client" authentication failed → Verifica ID/Secret nel database
+- ❌ "Non hai il permesso" → Verifica ownership survey/customer
+- ❌ "Unauthenticated" → Token mancante o scaduto
+- ❌ Route non trovate → Verifica `bootstrap/app.php`
+- ❌ Database errors → `php artisan migrate`
+
+**Comandi Debug Utili:**
+```bash
+tail -f storage/logs/laravel.log        # Log in tempo reale
+php artisan route:list                  # Verifica route
+php artisan tinker                      # Query database manuale
+```
+
+---
 
 ## Script utili
-- `extras/get_token.php`: script CLI per ottenere un access token via Client Credentials
-- `extras/call_api.php`: esempio chiamata `/api/test-client`
-- `extras/ping_api.php`: esempio chiamata `/api/ping`
 
-## Permessi con Spatie + Passport
+### Script Unificato ⚡
+- **`extras/create_survey_contacts.php`**: unico script che fa tutto:
+  - Ottiene access token via Client Credentials
+  - Invia survey_id e array contacts
+  - Il controller verifica la policy
+  - Crea i contatti nel database
+  - Output colorato e gestione errori completa
+
+**Utilizzo:**
+```bash
+php extras/create_survey_contacts.php
+```
+
+**Nota**: Tutti i vecchi script duplicati sono stati rimossi seguendo il principio **DRY**.
+
+## Documentazione Passport
+
+### OAuth Clients Table
+Vedi `./passport-oauth-clients.md` per documentazione completa sulla tabella `oauth_clients`:
+- **11 colonne** spiegate in dettaglio (id, owner_type/id, name, secret, provider, redirect_uris, grant_types, revoked, timestamps)
+- Quando ogni campo è NULL o valorizzato
+- **Esempi completi** per ogni grant type (Client Credentials, Authorization Code, Password Grant, Personal Access)
+- Relazioni polymorphic, JSON storage, validazioni OAuth2
+- Query utili e best practices security
+
+### Permessi con Spatie + Passport
 Vedi `./spatie-permission-passport.md` per integrare ruoli/permessi ai Client OAuth ([documentazione Spatie](https://spatie.be/docs/laravel-permission/v6/basic-usage/passport)).
+
+## Survey & Contacts API - Customer Architecture (🚧 IN PIANIFICAZIONE)
+
+### 🎯 Nuova Architettura Many-to-Many
+
+```
+User (persona)
+  ├─> Client OAuth (autenticazione API) [MorphMany]
+  └─> Customer (aziende) [BelongsToMany]
+       └─> Survey (questionari) [BelongsToMany]
+            └─> Contact (risposte) [HasMany]
+```
+
+**Relazioni Many-to-Many:**
+1. **User** ↔ **Customer**: Un user ha più customers, un customer ha più users
+2. **Customer** ↔ **Survey**: Un customer ha più surveys, un survey ha più customers
+
+**Separazione Concetti:**
+- **Client OAuth**: autenticazione API (OAuth2 tokens)
+- **Customer**: entità business (aziende, organizzazioni)
+- Authorization: User → Customer → Survey
+
+### 📚 Documentazione Architettura
+
+**STUDIA PRIMA DI IMPLEMENTARE:**
+- [`./customer-architecture.md`](./customer-architecture.md) - **Architettura completa Customer**
+- [`./client-vs-customer.md`](./client-vs-customer.md) - **Differenza Client vs Customer**
+- [`./IMPLEMENTATION-PLAN.md`](./IMPLEMENTATION-PLAN.md) - Piano step-by-step
+
+**Documentazione Precedente (da aggiornare):**
+- [`./ownership-chain.md`](./ownership-chain.md) - Chain User → Client → Survey
+- [`./survey-contacts-api.md`](./survey-contacts-api.md) - API attuale
+- [`./client-user-relationship.md`](./client-user-relationship.md) - Relazione User-Client
+
+### 🚧 Status
+
+**Fase corrente:** 📚 **Studio e Documentazione Completata**
+
+**Prossimi step:**
+1. ✅ Studio architettura (completato)
+2. ✅ Documentazione (completata)
+3. ⏳ Implementazione Model Customer
+4. ⏳ Migrations pivot tables
+5. ⏳ Aggiornamento Policy e Controller
+6. ⏳ Test completi

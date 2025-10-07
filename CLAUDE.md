@@ -39,6 +39,21 @@ npm run build              # Build assets for production
 composer test              # Run all tests (clears config first) - using Pest PHP
 php artisan test           # Run tests directly
 php artisan test --filter TestName  # Run specific test
+
+# Current Status: ✅ 48 tests passing, 5 skipped (known Passport limitation)
+```
+
+### Code Coverage
+```bash
+# 1. Install PCOV driver first (requires sudo):
+./install-coverage.sh      # One-time setup script
+
+# 2. Run coverage commands:
+composer coverage          # Full HTML report in build/coverage/ (requires 100% coverage)
+composer coverage:text     # Terminal coverage report (requires 100% coverage)
+composer coverage:check    # Verify 100% coverage without HTML output
+
+# See COVERAGE.md for complete guide to reach 100% coverage
 ```
 
 ### Code Quality & Analysis

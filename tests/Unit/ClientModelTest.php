@@ -5,13 +5,27 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
-    // Create permissions
-    Permission::create(['name' => 'test.permission', 'guard_name' => 'api']);
-    Permission::create(['name' => 'another.permission', 'guard_name' => 'api']);
+    // Clear permission cache
+    app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+    // Create permissions - use firstOrCreate to avoid unique constraint issues
+    Permission::firstOrCreate(
+        ['name' => 'test.permission', 'guard_name' => 'api'],
+        ['name' => 'test.permission', 'guard_name' => 'api']
+    );
+    Permission::firstOrCreate(
+        ['name' => 'another.permission', 'guard_name' => 'api'],
+        ['name' => 'another.permission', 'guard_name' => 'api']
+    );
 
     // Create role
-    $role = Role::create(['name' => 'test-role', 'guard_name' => 'api']);
-    $role->givePermissionTo('test.permission');
+    $role = Role::firstOrCreate(
+        ['name' => 'test-role', 'guard_name' => 'api'],
+        ['name' => 'test-role', 'guard_name' => 'api']
+    );
+
+    // Sync permissions to role
+    $role->syncPermissions(['test.permission']);
 
     // Create client
     $this->client = Client::create([
@@ -86,8 +100,8 @@ test('it returns all permissions', function () {
 });
 
 test('it returns role names', function () {
-    Role::create(['name' => 'role1', 'guard_name' => 'api']);
-    Role::create(['name' => 'role2', 'guard_name' => 'api']);
+    Role::firstOrCreate(['name' => 'role1', 'guard_name' => 'api']);
+    Role::firstOrCreate(['name' => 'role2', 'guard_name' => 'api']);
 
     $this->client->assignRole(['role1', 'role2']);
 
@@ -100,4 +114,54 @@ test('it returns role names', function () {
 
 test('it has correct guard name', function () {
     expect($this->client->guard_name)->toBe('api');
+});
+
+test('it can check ability with array of abilities', function () {
+    Permission::firstOrCreate(['name' => 'extra.permission', 'guard_name' => 'api']);
+
+    $this->client->givePermissionTo('test.permission');
+
+    // Test array of abilities with can()
+    expect($this->client->can(['test.permission', 'another.permission']))->toBeTrue();
+    expect($this->client->can(['another.permission', 'extra.permission']))->toBeFalse();
+});
+
+test('it can check ability with single string', function () {
+    $this->client->givePermissionTo('test.permission');
+
+    expect($this->client->can('test.permission'))->toBeTrue();
+    expect($this->client->can('another.permission'))->toBeFalse();
+});
+
+test('it can check ability with empty array', function () {
+    $this->client->givePermissionTo('test.permission');
+
+    expect($this->client->can([]))->toBeFalse();
+});
+
+test('canAny returns false for empty array', function () {
+    expect($this->client->canAny([]))->toBeFalse();
+});
+
+test('canAny with single permission', function () {
+    $this->client->givePermissionTo('test.permission');
+
+    expect($this->client->canAny(['test.permission']))->toBeTrue();
+    expect($this->client->canAny(['another.permission']))->toBeFalse();
+});
+
+test('cant with array of abilities', function () {
+    expect($this->client->cant(['test.permission']))->toBeTrue();
+
+    $this->client->givePermissionTo('test.permission');
+
+    expect($this->client->cant(['test.permission']))->toBeFalse();
+});
+
+test('cannot with array of abilities', function () {
+    expect($this->client->cannot(['test.permission']))->toBeTrue();
+
+    $this->client->givePermissionTo('test.permission');
+
+    expect($this->client->cannot(['test.permission']))->toBeFalse();
 });

@@ -10,12 +10,12 @@ use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
     ->withPaths([
-        __DIR__ . '/app',
-        __DIR__ . '/routes',
-        __DIR__ . '/config',
+        __DIR__.'/app',
+        __DIR__.'/routes',
+        __DIR__.'/config',
     ])
     ->withSkip([
-        __DIR__ . '/app/Providers',
+        __DIR__.'/app/Providers',
         AddOverrideAttributeToOverriddenMethodsRector::class,
     ])
     ->withPhpSets(php83: true)

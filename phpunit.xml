@@ -15,10 +15,8 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>routes</directory>
         </include>
-        <exclude>
-            <directory>app/Providers</directory>
-        </exclude>
     </source>
     <coverage>
         <report>

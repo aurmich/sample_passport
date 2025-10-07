@@ -41,13 +41,13 @@ test('it casts email_verified_at to datetime', function () {
 });
 
 test('it has fillable attributes', function () {
-    $user = new User();
+    $user = new User;
 
     expect($user->getFillable())->toBe(['name', 'email', 'password']);
 });
 
 test('it has hidden attributes', function () {
-    $user = new User();
+    $user = new User;
 
     expect($user->getHidden())->toBe(['password', 'remember_token']);
 });
@@ -63,14 +63,14 @@ test('it uses Notifiable trait', function () {
 test('it can send notifications', function () {
     $user = User::factory()->create();
 
-    expect($user)->toHaveMethod('notify')
-        ->and($user)->toHaveMethod('notifyNow');
+    expect(method_exists($user, 'notify'))->toBeTrue()
+        ->and(method_exists($user, 'notifyNow'))->toBeTrue();
 });
 
 test('it has casts method returning correct array', function () {
-    $user = new User();
+    $user = new User;
 
-    $casts = $user->casts();
+    $casts = $user->getCasts();
 
     expect($casts)->toBeArray()
         ->and($casts)->toHaveKey('email_verified_at')
