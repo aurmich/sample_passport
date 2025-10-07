@@ -1,0 +1,65 @@
+deptrac:
+  paths:
+    - ./app
+
+  layers:
+    - name: Controllers
+      collectors:
+        - type: className
+          regex: App\\Http\\Controllers\\.*
+
+    - name: Models
+      collectors:
+        - type: className
+          regex: App\\Models\\.*
+
+    - name: Services
+      collectors:
+        - type: className
+          regex: App\\Services\\.*
+
+    - name: Repositories
+      collectors:
+        - type: className
+          regex: App\\Repositories\\.*
+
+    - name: Middleware
+      collectors:
+        - type: className
+          regex: App\\Http\\Middleware\\.*
+
+    - name: Providers
+      collectors:
+        - type: className
+          regex: App\\Providers\\.*
+
+  ruleset:
+    Controllers:
+      - Models
+      - Services
+      - Repositories
+      - Middleware
+
+    Services:
+      - Models
+      - Repositories
+
+    Repositories:
+      - Models
+
+    Models: []
+
+    Middleware: []
+
+    Providers:
+      - Models
+      - Services
+      - Repositories
+
+  skip_violations:
+    Controllers:
+      - App\Http\Controllers\Controller
+
+  analyser:
+    types:
+      - class-like

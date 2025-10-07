@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<ruleset name="Laravel PHPMD Ruleset"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0
+                     http://pmd.sf.net/ruleset_xml_schema.xsd"
+         xsi:noNamespaceSchemaLocation="
+                     http://pmd.sf.net/ruleset_xml_schema.xsd">
+    <description>Laravel Project PHPMD Rules</description>
+
+    <!-- Import Clean Code Rules -->
+    <rule ref="rulesets/cleancode.xml">
+        <!-- Allow static access for Laravel Facades -->
+        <exclude name="StaticAccess"/>
+        <!-- Allow else expressions -->
+        <exclude name="ElseExpression"/>
+    </rule>
+
+    <!-- Import Code Size Rules -->
+    <rule ref="rulesets/codesize.xml">
+        <!-- Exclude excessive method length - Laravel controllers can be verbose -->
+        <exclude name="ExcessiveMethodLength"/>
+        <exclude name="ExcessiveClassLength"/>
+    </rule>
+
+    <!-- Import Controversial Rules -->
+    <rule ref="rulesets/controversial.xml">
+        <!-- Allow camelCase for Laravel conventions -->
+        <exclude name="CamelCasePropertyName"/>
+        <exclude name="CamelCaseVariableName"/>
+    </rule>
+
+    <!-- Import Design Rules -->
+    <rule ref="rulesets/design.xml"/>
+
+    <!-- Import Naming Rules -->
+    <rule ref="rulesets/naming.xml">
+        <!-- Laravel uses short variable names -->
+        <exclude name="ShortVariable"/>
+        <exclude name="LongVariable"/>
+    </rule>
+
+    <!-- Import Unused Code Rules -->
+    <rule ref="rulesets/unusedcode.xml">
+        <!-- Allow unused parameters in interface implementations -->
+        <exclude name="UnusedFormalParameter"/>
+    </rule>
+
+    <!-- Exclude patterns -->
+    <exclude-pattern>*/database/*</exclude-pattern>
+    <exclude-pattern>*/cache/*</exclude-pattern>
+    <exclude-pattern>*/storage/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/_ide_helper*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+    <exclude-pattern>*/config/*</exclude-pattern>
+    <exclude-pattern>*/bootstrap/cache/*</exclude-pattern>
+</ruleset>

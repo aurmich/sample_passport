@@ -1,0 +1,24 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": [
+            "app"
+        ],
+        "excludes": [
+            "app/Providers"
+        ]
+    },
+    "logs": {
+        "text": "build/infection.log",
+        "summary": "build/summary.log",
+        "json": "build/summary.json",
+        "perMutator": "build/per-mutator.md"
+    },
+    "mutators": {
+        "@default": true
+    },
+    "testFramework": "pest",
+    "minMsi": 70,
+    "minCoveredMsi": 80,
+    "tmpDir": "build/infection"
+}

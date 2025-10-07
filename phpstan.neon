@@ -1,0 +1,20 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - app
+        - routes
+    excludePaths:
+        - bootstrap/cache
+        - storage
+        - vendor
+        - config
+        - database/migrations
+        - database/factories
+        - database/seeders
+    checkModelProperties: true
+    checkOctaneCompatibility: true
+    scanFiles:
+        - _ide_helper_phpstan.php
