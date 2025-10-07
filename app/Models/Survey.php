@@ -39,6 +39,7 @@ class Survey extends Model
     public function customers(): BelongsToMany
     {
         return $this->belongsToMany(Customer::class, 'customer_survey')
+            ->withPivot('assigned_at', 'status', 'completed_at')
             ->withTimestamps();
     }
 

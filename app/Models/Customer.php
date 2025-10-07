@@ -29,6 +29,7 @@ class Customer extends Model
         'address',
         'city',
         'country',
+        'status',
     ];
 
     /**

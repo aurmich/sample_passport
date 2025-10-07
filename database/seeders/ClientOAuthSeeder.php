@@ -29,18 +29,20 @@ class ClientOAuthSeeder extends Seeder
         }
 
         // Client per Mario (per testing con extras/create_survey_contacts.php)
+        $marioSecret = Str::random(40);
         $marioClient = $mario->clients()->create([
             'name' => 'Mario API Client',
-            'secret' => Str::random(40),
+            'secret' => $marioSecret,
             'redirect_uris' => [],
             'grant_types' => ['client_credentials'],
             'revoked' => false,
         ]);
 
         // Client per Luigi
+        $luigiSecret = Str::random(40);
         $luigiClient = $luigi->clients()->create([
             'name' => 'Luigi API Client',
-            'secret' => Str::random(40),
+            'secret' => $luigiSecret,
             'redirect_uris' => [],
             'grant_types' => ['client_credentials'],
             'revoked' => false,
@@ -54,10 +56,15 @@ class ClientOAuthSeeder extends Seeder
                 [$luigiClient->name, $luigi->name],
             ]
         );
-
+        
         $this->command->info('');
         $this->command->warn('💡 Per usare lo script extras/:');
         $this->command->info("   Client ID: {$marioClient->id}");
-        $this->command->info("   Client Secret: {$marioClient->secret}");
+        $this->command->info("   Client Secret (plain): {$marioSecret}");
+        
+        // Salva le credenziali in un file per riferimento
+        $credentialsFile = base_path('extras/.oauth-credentials');
+        file_put_contents($credentialsFile, "CLIENT_ID={$marioClient->id}\nCLIENT_SECRET={$marioSecret}\n");
+        $this->command->info("   📝 Credenziali salvate in: extras/.oauth-credentials");
     }
 }

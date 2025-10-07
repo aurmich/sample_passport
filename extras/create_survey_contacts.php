@@ -13,8 +13,8 @@
 declare(strict_types=1);
 
 // ===== CONFIGURAZIONE =====
-$clientId = '0199c091-2308-71ff-811a-747f2410b71c';
-$clientSecret = 'cOEUPSSGtEJDF5tAwvyudjiyf6ZJNFGrzJ3XVAhS';
+$clientId = '0199c096-942f-72f5-9d10-64c5d98b2985';
+$clientSecret = '$2y$12$B0YPSEpChoczs1MqormnY.bgGJNUNS3DtUv995MVb6tuctC9C4x.2';
 $baseUrl = 'http://127.0.0.1:8000';
 
 // Dati da inviare

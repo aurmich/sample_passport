@@ -16,7 +16,9 @@ class SurveyController extends Controller
 {
     public function __construct(
         private readonly CreateContactsForSurveyAction $createContacts,
-    ) {}
+    ) {
+        //
+    }
 
     /**
      * Create contacts for a survey.
@@ -94,7 +96,7 @@ class SurveyController extends Controller
             'customers' => $userCustomers->pluck('name'),  // Customers dello User
             'survey_customers' => $surveyCustomers->pluck('name'),  // Customers del Survey
             'contacts_created' => $contacts->count(),
-            'contacts' => $contacts->map(fn ($contact) => [
+            'contacts' => $contacts->map(static fn ($contact) => [
                 'id' => $contact->id,
                 'name' => $contact->name,
                 'email' => $contact->email,

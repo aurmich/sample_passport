@@ -22,6 +22,14 @@ class Contact extends Model
     ];
 
     /**
+     * Contact belongs to a Survey.
+     */
+    public function survey(): BelongsTo
+    {
+        return $this->belongsTo(Survey::class);
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -31,13 +39,5 @@ class Contact extends Model
         return [
             'data' => 'array',
         ];
-    }
-
-    /**
-     * Contact belongs to a Survey.
-     */
-    public function survey(): BelongsTo
-    {
-        return $this->belongsTo(Survey::class);
     }
 }

@@ -52,9 +52,9 @@ class ApiController extends Controller
 
         $ownerData = null;
         if ($client !== null) {
+            /** @var \Illuminate\Database\Eloquent\Model|null $owner */
             $owner = $client->owner;
             if ($owner !== null && method_exists($owner, 'getAttribute')) {
-                /** @var \Illuminate\Database\Eloquent\Model $owner */
                 $ownerData = [
                     'id' => $owner->getKey(),
                     'name' => $owner->getAttribute('name'),
@@ -80,7 +80,9 @@ class ApiController extends Controller
             'client_id' => $client?->id,
             'client_name' => $client?->name,
             'roles' => $client?->getRoleNames()->toArray() ?? [],
-            'permissions' => $client?->getAllPermissions()->pluck('name')->toArray() ?? [],
+            'permissions' => $client?->getAllPermissions()
+                ->pluck('name')
+                ->toArray() ?? [],
             'checks' => [
                 'can_read' => $client?->hasPermissionTo('api.read') ?? false,
                 'can_write' => $client?->hasPermissionTo('api.write') ?? false,
@@ -102,7 +104,9 @@ class ApiController extends Controller
         return response()->json([
             'users' => $this->getMockUsers(),
             'client' => $client?->name,
-            'permissions' => $client?->getAllPermissions()->pluck('name')->toArray() ?? [],
+            'permissions' => $client?->getAllPermissions()
+                ->pluck('name')
+                ->toArray() ?? [],
         ]);
     }
 
