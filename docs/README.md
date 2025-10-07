@@ -46,7 +46,7 @@ Vedi anche: `./passport-13.md`
 - **Spatie Laravel Permission**: ^6.21 (gestione permessi)
 - **Testing**: Pest PHP v3.8
 - **Database**: SQLite (dev e test separati)
-- **Code Quality**: PHPStan (max), PHPMD, PHPInsights
+- **Code Quality**: 12 strumenti completi (vedi `docs/ALL-TOOLS.md`)
 
 ## Configurazione API
 Le route API sono configurate per utilizzare il middleware `auth:api` per l'autenticazione OAuth2.
@@ -88,20 +88,46 @@ Vedi `./testing-configuration.md` per dettagli completi:
 - Cache/Queue/Mail ottimizzati per velocità
 
 ### Code Quality
-Vedi `./code-quality.md` per dettagli completi:
-- **PHPStan** (level max): analisi statica
-- **PHPMD**: rilevamento code smells
-- **PHPInsights**: metriche qualità e architecture
-- **Laravel Pint**: code formatter PSR-12
 
-**Comandi rapidi**:
+**📚 Documentazione Completa**: `./ALL-TOOLS.md`
+
+**12 Strumenti Configurati**:
+
+Analisi Statica (4):
+- **PHPStan** (level max) + **Psalm** (level 5)
+- **PHPMD** + **PHPInsights**
+
+Refactoring & Architettura (3):
+- **Rector** + **Deptrac** + **PHPCPD**
+
+Testing & Coverage (3):
+- **Pest PHP** + **PHPUnit Coverage** + **Infection**
+
+Code Style & Metriche (2):
+- **Laravel Pint** + **PHPMetrics**
+
+**Comandi Rapidi**:
 ```bash
-composer test         # Esegui tutti i test
-composer phpstan      # Analisi statica
-composer phpmd        # Code smells
-composer insights     # Metriche qualità
-composer analyse      # Tutti gli strumenti di analisi
+# Singoli
+composer test          # Test Pest
+composer phpstan       # Analisi statica PHPStan
+composer psalm         # Analisi statica Psalm
+composer phpmd         # Code smells
+composer insights      # Metriche qualità
+composer rector        # Suggerimenti refactoring
+composer deptrac       # Architettura layer
+composer phpcpd        # Codice duplicato
+composer coverage      # Code coverage + HTML
+composer infection     # Mutation testing
+composer phpmetrics    # Report metriche visuali
+
+# Combinati
+composer analyse       # PHPStan+Psalm+PHPMD+Insights
+composer qa            # @analyse+Rector+Deptrac+PHPCPD
+composer qa-full       # @qa+Coverage+Infection+Metrics
 ```
+
+**Note**: Per code coverage, installare Xdebug o PCOV (vedi `docs/coverage-setup.md`)
 
 ## Script utili
 - `extras/get_token.php`: script CLI per ottenere un access token via Client Credentials
