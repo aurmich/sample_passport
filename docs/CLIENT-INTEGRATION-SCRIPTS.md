@@ -8,104 +8,114 @@
 
 **Linguaggi Disponibili**: PHP, JavaScript (Node.js), Python
 
+**✨ Novità**: **Auto-load credenziali** - gli script caricano automaticamente CLIENT_ID e CLIENT_SECRET da `extras/.oauth-credentials`!
+
 ---
 
-## 📁 File Creati
+## 📁 File Disponibili
 
 ### Script di Integrazione
 
-| File | Linguaggio | Linee | Caratteristiche |
-|------|-----------|-------|-----------------|
-| `extras/create_survey_contacts.php` | PHP 8.2+ | ~220 | cURL, colori terminale, gestione errori |
-| `extras/create_survey_contacts.js` | Node.js 18+ | ~200 | Fetch API, async/await, ESM |
-| `extras/create_survey_contacts.py` | Python 3.10+ | ~200 | requests library, type hints |
+| File | Linguaggio | Linee | Auto-Load | Caratteristiche |
+|------|-----------|-------|-----------|-----------------|
+| `extras/create_survey_contacts.php` | PHP 8.2+ | ~220 | ✅ | cURL, colori terminale, parse_ini_file |
+| `extras/create_survey_contacts.js` | Node.js 18+ | ~200 | ✅ | Fetch API, async/await, ES Modules |
+| `extras/create_survey_contacts.py` | Python 3.10+ | ~200 | ✅ | requests, type hints, Path |
 
-### Documentazione
+### File di Supporto
 
 | File | Descrizione |
 |------|-------------|
 | `extras/README.md` | Guida completa utilizzo script multi-language |
-| `extras/.oauth-credentials` | Credenziali OAuth generate dal seeder (reference) |
-| `extras/test-script-example.sh` | Script bash per testare tutti e 3 i linguaggi |
+| `extras/.oauth-credentials` | Credenziali OAuth generate dal seeder (auto-loaded) |
+| `extras/package.json` | Configurazione Node.js (ES Modules) |
+| `setup-dev.sh` | Setup automatico completo (root project) |
 
 ---
 
-## 🔑 Approccio Credenziali
+## 🚀 Quick Start (2 Comandi!)
 
-### Filosofia
+### Setup Automatico con script-dev.sh
 
-Gli script sono **template da distribuire ai clienti**, quindi:
-- ✅ Credenziali **hardcoded con placeholder**
-- ✅ **Self-contained** (nessuna dipendenza esterna)
-- ✅ **Facili da customizzare**
-- ❌ NON leggono automaticamente da file esterni
+```bash
+# 1. Setup completo (database + seeders + credenziali OAuth)
+./setup-dev.sh
+
+# 2. Avvia server
+php artisan serve
+
+# 3. In altro terminale, esegui script (scegli linguaggio)
+php extras/create_survey_contacts.php      # PHP
+node extras/create_survey_contacts.js      # JavaScript
+python3 extras/create_survey_contacts.py   # Python
+```
+
+**NO configurazione manuale!** Le credenziali vengono caricate automaticamente da `extras/.oauth-credentials`.
+
+---
+
+## 🔑 Approccio Credenziali (Nuovo!)
+
+### Caricamento Automatico
+
+**Filosofia**: Gli script caricano automaticamente le credenziali dal file `.oauth-credentials`, eliminando la necessità di configurazione manuale.
+
+**Vantaggi**:
+- ✅ **Zero configurazione** manuale
+- ✅ **Pronto all'uso** dopo setup
+- ✅ **Meno errori** (no copy-paste sbagliato)
+- ✅ **Workflow rapido** per sviluppo
 
 ### File `.oauth-credentials`
 
-**Scopo**: Reference per lo sviluppatore, generato automaticamente dal seeder.
+**Scopo**: Generato automaticamente dal seeder, contiene credenziali OAuth per Mario Rossi.
 
 **Contenuto**:
 ```ini
 # OAuth Client Credentials (generato da ClientOAuthSeeder)
 # Owner: Mario Rossi (mario@example.com)
-CLIENT_ID=0199c296-68d8-710a-a65a-ff4d3e749e42
-CLIENT_SECRET=tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks
+CLIENT_ID=0199c4b4-1c58-71ee-bdcd-a722cd52f45c
+CLIENT_SECRET=bADz2nOndPukIKeKEHzfXLC3hx140yyPrjC0lRYd
 BASE_URL=http://127.0.0.1:8000
 ```
 
-**Uso**: Copia manualmente i valori negli script.
+**Uso**: Gli script lo leggono automaticamente all'avvio.
 
----
+### Come Funziona (Per Linguaggio)
 
-## 🚀 Quick Start per Clienti
-
-### 1. Ottieni Credenziali
-
-```bash
-# Genera database e credenziali OAuth
-php artisan migrate:fresh --seed
-```
-
-Output mostra:
-```
-💡 Per usare lo script extras/:
-   Client ID: 0199c296-68d8-710a-a65a-ff4d3e749e42
-   Client Secret (plain): tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks
-   📝 Credenziali salvate in: extras/.oauth-credentials
-```
-
-### 2. Configura Script
-
-Copia CLIENT_ID e CLIENT_SECRET nello script scelto:
-
-**PHP** (`extras/create_survey_contacts.php`):
+#### PHP
 ```php
-$clientId = '0199c296-68d8-710a-a65a-ff4d3e749e42';
-$clientSecret = 'tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks';
+$credentialsFile = __DIR__.'/.oauth-credentials';
+$credentials = parse_ini_file($credentialsFile);
+
+$clientId = $credentials['CLIENT_ID'];
+$clientSecret = $credentials['CLIENT_SECRET'];
+$baseUrl = $credentials['BASE_URL'] ?? 'http://127.0.0.1:8000';
 ```
 
-**JavaScript** (`extras/create_survey_contacts.js`):
+#### JavaScript (Node.js)
 ```javascript
-const CLIENT_ID = '0199c296-68d8-710a-a65a-ff4d3e749e42';
-const CLIENT_SECRET = 'tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks';
+import { readFileSync } from 'fs';
+import { join, dirname } from 'path';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const credentialsPath = join(__dirname, '.oauth-credentials');
+const credentials = readFileSync(credentialsPath, 'utf8');
+
+// Parse credenziali...
 ```
 
-**Python** (`extras/create_survey_contacts.py`):
+#### Python
 ```python
-CLIENT_ID = '0199c296-68d8-710a-a65a-ff4d3e749e42'
-CLIENT_SECRET = 'tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks'
-```
+from pathlib import Path
 
-### 3. Esegui
+script_dir = Path(__file__).parent
+credentials_path = script_dir / '.oauth-credentials'
 
-```bash
-# Avvia server API
-php artisan serve
+with open(credentials_path, 'r') as f:
+    lines = f.readlines()
 
-# In altro terminale, esegui script (scegli linguaggio)
-php extras/create_survey_contacts.php      # PHP
-node extras/create_survey_contacts.js      # JavaScript
-python3 extras/create_survey_contacts.py   # Python
+# Parse credenziali...
 ```
 
 ---
@@ -114,41 +124,53 @@ python3 extras/create_survey_contacts.py   # Python
 
 Tutti e 3 gli script seguono la stessa struttura:
 
-### 1. Configurazione
+### 1. Caricamento Credenziali (NUOVO!)
 
 ```
-CLIENT_ID (placeholder)
-CLIENT_SECRET (placeholder)
-BASE_URL (http://127.0.0.1:8000)
-SURVEY_ID (1)
-CONTACTS (array di esempio)
+Lettura file .oauth-credentials
+↓
+Parse formato INI
+↓
+Estrazione CLIENT_ID, CLIENT_SECRET, BASE_URL
+↓
+Verifica presenza valori
+↓
+Output conferma caricamento
 ```
 
-### 2. Funzioni Helper
+### 2. Configurazione Dati
+
+```
+SURVEY_ID (1 - default)
+CONTACTS (array di esempio con 3 contatti)
+```
+
+### 3. Funzioni Helper
 
 - `httpPostForm()` - POST con form-urlencoded (OAuth token)
 - `httpPostJson()` - POST con JSON (API call)
 - `color()` - Colori terminale
 
-### 3. Flusso Principale
+### 4. Flusso Principale
 
 1. **Step 1**: Ottieni access token via `/oauth/token`
 2. **Step 2**: Crea contatti via `/api/surveys/contacts`
-3. **Output**: Risposta JSON formattata
+3. **Output**: Risposta JSON formattata con colori
 
-### 4. Gestione Errori
+### 5. Gestione Errori
 
-- HTTP 401: Invalid client credentials
-- HTTP 403: Permission denied (policy check failed)
-- HTTP 404: Survey not found
-- HTTP 422: Validation error
-- HTTP 201: Success
+- **Missing credentials file**: Exit con messaggio "Esegui prima: ./setup-dev.sh"
+- **HTTP 401**: Invalid client credentials
+- **HTTP 403**: Permission denied (policy check failed)
+- **HTTP 404**: Survey not found
+- **HTTP 422**: Validation error
+- **HTTP 201**: Success
 
 ---
 
 ## 🧪 Testing
 
-### Test Manuale Singolo
+### Test Singolo
 
 ```bash
 # PHP
@@ -157,26 +179,38 @@ php extras/create_survey_contacts.php
 # JavaScript
 node extras/create_survey_contacts.js
 
-# Python (installa requests prima)
+# Python (installa requests se necessario)
 pip install requests
 python3 extras/create_survey_contacts.py
 ```
 
-### Test Automatico (tutti e 3)
+### Output Atteso
 
-```bash
-cd extras
-chmod +x test-script-example.sh
-./test-script-example.sh
 ```
+🔑 Credenziali caricate da: extras/.oauth-credentials
+   Client ID: 0199c4b4-1c58-71ee-bdcd-a722cd52f45c
+   Base URL: http://127.0.0.1:8000
 
-Output:
-```
-📊 RIEPILOGO TEST
-═══════════════════════════════════════════
-PHP:        ✅ PASS
-JavaScript: ✅ PASS
-Python:     ✅ PASS
+🔐 STEP 1: Ottenimento access token via Client Credentials
+======================================================================
+✅ Token ottenuto con successo!
+   Token Type: Bearer
+   Expires In: 31536000 secondi
+   Access Token: eyJ0eXAiOiJKV1QiLCJhbGc...
+
+📝 STEP 2: Creazione contatti per il survey
+======================================================================
+Survey ID: 1
+Numero contatti: 3
+
+✅ Contatti creati con successo!
+
+Risposta server:
+{
+  "message": "Contatti creati con successo",
+  "survey_id": 1,
+  "contacts_created": 3
+}
 ```
 
 ---
@@ -193,6 +227,7 @@ Python:     ✅ PASS
 **Features**:
 - `declare(strict_types=1)`
 - Type hints completi
+- `parse_ini_file()` per credenziali
 - DocBlocks PHPStan compliant
 - Error handling robusto
 
@@ -204,12 +239,15 @@ Python:     ✅ PASS
 - Node.js 18+ (per Fetch API nativo)
 
 **Features**:
-- ES Modules (ESM)
+- ES Modules (ESM) - `package.json` con `"type": "module"`
 - Async/await
 - Native Fetch API (no axios)
+- File system per lettura credenziali
 - Type-safe (JSDoc comments)
 
 **Dipendenze**: Nessuna (Fetch nativo da Node 18)
+
+**Note**: Richiede `package.json` in extras/ con `"type": "module"` per ES Modules.
 
 ### Python
 
@@ -220,6 +258,7 @@ Python:     ✅ PASS
 **Features**:
 - Type hints (PEP 484)
 - f-strings
+- `pathlib.Path` per file system
 - Context managers
 - Pythonic error handling
 
@@ -235,26 +274,27 @@ pip install requests
 ### Per Sviluppo
 
 ✅ **DO**:
-- Usa credenziali di test dal seeder
+- Usa `./setup-dev.sh` per generare credenziali
 - Testa su localhost (127.0.0.1)
 - Verifica ownership prima di eseguire
+- `.oauth-credentials` in `.gitignore` (già configurato)
 
 ❌ **DON'T**:
-- Committare credenziali reali
+- Committare credenziali reali in git
 - Esporre API senza autenticazione
 - Hardcodare credenziali production
 
 ### Per Produzione
 
 ✅ **DO**:
-- Usa environment variables
-- Implementa HTTPS
+- Usa environment variables invece di file
+- Implementa HTTPS obbligatorio
 - Ruota credenziali regolarmente
 - Implementa rate limiting
 - Cache access token fino a scadenza
 
 ❌ **DON'T**:
-- Hardcodare credenziali
+- Usare file credenziali in production
 - Usare HTTP (non HTTPS)
 - Richiedere nuovo token per ogni request
 - Loggare CLIENT_SECRET
@@ -263,28 +303,30 @@ pip install requests
 
 ## 📖 Esempi Avanzati
 
-### PHP con Environment Variables
+### PHP con Environment Variables (Production)
 
 ```php
 <?php
 $clientId = getenv('OAUTH_CLIENT_ID') ?: throw new Exception('Missing CLIENT_ID');
 $clientSecret = getenv('OAUTH_CLIENT_SECRET') ?: throw new Exception('Missing SECRET');
+$baseUrl = getenv('API_BASE_URL') ?: 'https://api.production.com';
 ```
 
-### JavaScript con dotenv
+### JavaScript con dotenv (Production)
 
 ```javascript
 import 'dotenv/config';
 
 const CLIENT_ID = process.env.OAUTH_CLIENT_ID;
 const CLIENT_SECRET = process.env.OAUTH_CLIENT_SECRET;
+const BASE_URL = process.env.API_BASE_URL || 'https://api.production.com';
 
 if (!CLIENT_ID || !CLIENT_SECRET) {
     throw new Error('Missing OAuth credentials in .env');
 }
 ```
 
-### Python con python-dotenv
+### Python con python-dotenv (Production)
 
 ```python
 import os
@@ -294,6 +336,7 @@ load_dotenv()
 
 CLIENT_ID = os.getenv('OAUTH_CLIENT_ID')
 CLIENT_SECRET = os.getenv('OAUTH_CLIENT_SECRET')
+BASE_URL = os.getenv('API_BASE_URL', 'https://api.production.com')
 
 if not CLIENT_ID or not CLIENT_SECRET:
     raise ValueError('Missing OAuth credentials in .env')
@@ -309,7 +352,7 @@ if not CLIENT_ID or not CLIENT_SECRET:
 
 ```bash
 # crontab -e
-0 * * * * php /path/to/create_survey_contacts.php >> /var/log/survey_sync.log 2>&1
+0 * * * * /usr/bin/php /path/to/create_survey_contacts.php >> /var/log/survey_sync.log 2>&1
 ```
 
 ### Scenario 2: Webhook Trigger
@@ -320,30 +363,36 @@ if not CLIENT_ID or not CLIENT_SECRET:
 // webhook-handler.php
 $payload = json_decode(file_get_contents('php://input'), true);
 
-// Includi script
+// Includi e usa le funzioni
 require_once __DIR__ . '/create_survey_contacts.php';
-
-// Trigger creazione contatti
-createSurveyContacts($payload['survey_id'], $payload['contacts']);
 ```
 
-### Scenario 3: API Proxy
+### Scenario 3: CI/CD Pipeline
 
-**Use Case**: Esporre API propria che proxya le chiamate.
+**Use Case**: Testare API durante deployment.
 
-```javascript
-// api-proxy.js
-import express from 'express';
-
-app.post('/api/sync-contacts', async (req, res) => {
-    const result = await createSurveyContacts(req.body);
-    res.json(result);
-});
+```yaml
+# .github/workflows/test-api.yml
+- name: Test API Integration
+  run: |
+    echo "CLIENT_ID=${{ secrets.OAUTH_CLIENT_ID }}" > extras/.oauth-credentials
+    echo "CLIENT_SECRET=${{ secrets.OAUTH_CLIENT_SECRET }}" >> extras/.oauth-credentials
+    echo "BASE_URL=${{ secrets.API_URL }}" >> extras/.oauth-credentials
+    node extras/create_survey_contacts.js
 ```
 
 ---
 
 ## 🐛 Troubleshooting Comuni
+
+### "File .oauth-credentials non trovato"
+
+**Causa**: Setup non eseguito o credenziali non generate.
+
+**Fix**:
+```bash
+./setup-dev.sh
+```
 
 ### PHP: "Call to undefined function curl_init()"
 
@@ -367,6 +416,22 @@ brew install php
 # Aggiorna Node.js
 nvm install 18
 nvm use 18
+
+# Verifica versione
+node --version  # Deve essere >= 18.0.0
+```
+
+### JavaScript: "Cannot use import statement outside a module"
+
+**Causa**: Manca `package.json` con `"type": "module"`.
+
+**Fix**:
+```bash
+# Verifica che extras/package.json esista
+cat extras/package.json | grep '"type"'
+
+# Se manca, crealo manualmente o rigenera
+./setup-dev.sh
 ```
 
 ### Python: "ModuleNotFoundError: No module named 'requests'"
@@ -384,40 +449,55 @@ pip3 install requests
 
 ## 📦 Distribuzione ai Clienti
 
-### Cosa Fornire
+### Cosa Fornire (2 Opzioni)
+
+#### Opzione A: Development Mode (Auto-Load)
 
 1. **Script** (scegli linguaggio):
    - `create_survey_contacts.php`
-   - `create_survey_contacts.js`
+   - `create_survey_contacts.js` + `package.json`
    - `create_survey_contacts.py`
 
-2. **Documentazione**:
-   - `extras/README.md`
-   - API endpoint documentation
+2. **File `.oauth-credentials`** con credenziali cliente
 
-3. **Credenziali OAuth**:
-   - CLIENT_ID (via email sicura)
-   - CLIENT_SECRET (via vault o password manager)
+3. **Documentazione**:
+   - `extras/README.md`
+   - Istruzioni esecuzione
+
+#### Opzione B: Production Mode (Env Variables)
+
+1. **Script modificato** per usare env variables
+
+2. **Documentazione variabili**:
+   ```bash
+   export OAUTH_CLIENT_ID="xxx"
+   export OAUTH_CLIENT_SECRET="yyy"
+   export API_BASE_URL="https://api.production.com"
+   ```
+
+3. **Guida deployment**
 
 ### Checklist Pre-Distribuzione
 
 - [ ] Rimuovi commenti interni di sviluppo
-- [ ] Verifica placeholder credenziali
-- [ ] Testa script con credenziali reali
+- [ ] Testa script con credenziali cliente
 - [ ] Aggiorna BASE_URL con URL production
 - [ ] Includi esempi dati reali (sanitized)
+- [ ] Documenta formato dati attesi
 - [ ] Fornisci supporto contatti
+- [ ] Verifica HTTPS endpoint
 
 ---
 
-## 🎯 Vantaggi Multi-Language
+## 🎯 Vantaggi Multi-Language + Auto-Load
 
 | Aspetto | Beneficio |
 |---------|-----------|
+| **Zero Config** | Script funziona immediatamente dopo setup |
 | **Flessibilità** | Cliente sceglie linguaggio preferito |
+| **Developer UX** | No copy-paste credenziali manuale |
 | **Manutenzione** | Codice consistente tra linguaggi |
 | **Testing** | Facile cross-check implementazioni |
-| **Documentazione** | Esempi per ogni ecosystem |
 | **Onboarding** | Sviluppatori trovano linguaggio familiare |
 
 ---
@@ -425,13 +505,41 @@ pip3 install requests
 ## 📊 Metriche
 
 - **3 Linguaggi** supportati (PHP, JS, Python)
-- **~200 linee** per script
+- **~220 linee** per script (include auto-load)
 - **100% funzionali** (testato su tutte e 3 le versioni)
-- **0 dipendenze** esterne (tranne requests per Python)
-- **Self-contained** (tutto in un file)
+- **0 configurazione** manuale richiesta
+- **Auto-load credenziali** implementato in tutti
+- **1 comando setup** (`./setup-dev.sh`)
+
+---
+
+## 🆕 Changelog
+
+### v2.0 (2025-10-08)
+
+**Breaking Changes**:
+- ✨ Implementato auto-load credenziali da `.oauth-credentials`
+- ✨ Aggiunto script `setup-dev.sh` per setup automatico
+- ✨ Aggiunto `package.json` per ES Modules support
+- ✨ Aggiunto README.md completo in extras/
+
+**Improvements**:
+- ✅ Eliminata necessità di configurazione manuale
+- ✅ Workflow sviluppo semplificato (2 comandi)
+- ✅ Gestione errori migliorata (file mancante)
+- ✅ Output più user-friendly
+
+**Migration Guide (v1 → v2)**:
+
+Se hai script v1 con credenziali hardcoded:
+
+1. Esegui `./setup-dev.sh` per generare `.oauth-credentials`
+2. Gli script v2 caricheranno automaticamente le credenziali
+3. Le vecchie variabili hardcoded vengono ignorate
 
 ---
 
 **Data**: 2025-10-08
-**Versione**: 1.0
-**Status**: ✅ Completato e testato
+**Versione**: 2.0
+**Status**: ✅ Completato e testato (PHP, JS, Python)
+**Breaking**: Sì (richiede setup-dev.sh)

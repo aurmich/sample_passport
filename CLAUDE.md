@@ -40,7 +40,7 @@ composer test              # Run all tests (clears config first) - using Pest PH
 php artisan test           # Run tests directly
 php artisan test --filter TestName  # Run specific test
 
-# Current Status: ✅ 48 tests passing, 5 skipped (known Passport limitation)
+# Current Status: ✅ 85 tests passing, 5 skipped (known Passport limitation)
 ```
 
 ### Code Coverage
@@ -53,7 +53,7 @@ composer coverage          # Full HTML report in build/coverage/ (requires 100% 
 composer coverage:text     # Terminal coverage report (requires 100% coverage)
 composer coverage:check    # Verify 100% coverage without HTML output
 
-# See COVERAGE.md for complete guide to reach 100% coverage
+# See docs/COVERAGE.md for complete guide to reach 100% coverage
 ```
 
 ### Code Quality & Analysis

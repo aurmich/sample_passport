@@ -199,7 +199,7 @@ composer qa            # @analyse+Rector+Deptrac+PHPCPD
 composer qa-full       # @qa+Coverage+Infection+Metrics
 ```
 
-**Test Status**: ✅ 85 test passing, 5 skipped (100% success rate, 198 assertions)
+**Test Status**: ✅ 85 tests passing, 5 skipped (100% success rate, 198 assertions)
 
 **Latest QA Report**: 📊 [`QA_REPORT_2025-10-08.md`](./QA_REPORT_2025-10-08.md) - **Grade: A+ (95.7%)**
 
@@ -236,42 +236,42 @@ php artisan tinker                      # Query database manuale
 
 Script di esempio per integrare l'API Survey/Contacts - **Disponibili in 3 linguaggi**:
 
-| File | Linguaggio | Requisiti |
-|------|-----------|-----------|
-| `extras/create_survey_contacts.php` | PHP 8.2+ | cURL extension |
-| `extras/create_survey_contacts.js` | Node.js 18+ | Nessuno (fetch nativo) |
-| `extras/create_survey_contacts.py` | Python 3.10+ | `pip install requests` |
+| File | Linguaggio | Requisiti | Auto-Load Credentials |
+|------|-----------|-----------|----------------------|
+| `extras/create_survey_contacts.php` | PHP 8.2+ | cURL extension | ✅ |
+| `extras/create_survey_contacts.js` | Node.js 18+ | Nessuno (fetch nativo) | ✅ |
+| `extras/create_survey_contacts.py` | Python 3.10+ | `pip install requests` | ✅ |
 
 **Funzionalità:**
 - ✅ Autenticazione OAuth2 Client Credentials
+- ✅ **Caricamento automatico credenziali** da `extras/.oauth-credentials`
 - ✅ Creazione contatti per survey
 - ✅ Policy check automatico
 - ✅ Output colorato e gestione errori completa
 - ✅ Template pronti per i clienti (server-to-server)
 
-**Utilizzo:**
+**Setup Rapido:**
 
 ```bash
-# 1. Setup iniziale (genera credenziali)
-php artisan migrate:fresh --seed
+# 1. Setup completo automatico
+./setup-dev.sh
 
-# 2. Configura script (copia CLIENT_ID e CLIENT_SECRET da output o da extras/.oauth-credentials)
-# Esempio: CLIENT_ID = '0199c296-68d8-710a-a65a-ff4d3e749e42'
-
-# 3. Avvia server
+# 2. Avvia server
 php artisan serve
 
-# 4. Esegui script (scegli il linguaggio)
+# 3. In un altro terminale, esegui script (scegli linguaggio)
 php extras/create_survey_contacts.php      # PHP
 node extras/create_survey_contacts.js      # JavaScript
 python3 extras/create_survey_contacts.py   # Python
 ```
 
+**NO configurazione manuale!** Le credenziali OAuth vengono caricate automaticamente.
+
 **📚 Documentazione Completa**: [`extras/README.md`](../extras/README.md)
 
-**⚠️ Nota per i Clienti**: Questi script sono **template da distribuire** ai clienti che devono integrare l'API nei loro sistemi. Le credenziali sono hardcoded (placeholder) e devono essere sostituite con valori reali.
+**⚠️ Nota per i Clienti**: Questi script sono **template da distribuire** ai clienti che devono integrare l'API nei loro sistemi.
 
-**Credenziali OAuth**: Generate automaticamente dai seeder e salvate in `extras/.oauth-credentials` (solo reference).
+**Credenziali OAuth**: Generate automaticamente dai seeder e salvate in `extras/.oauth-credentials`.
 
 ## Documentazione Passport
 

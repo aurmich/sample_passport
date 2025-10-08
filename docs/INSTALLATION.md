@@ -16,6 +16,32 @@ Guida completa per installare e configurare il progetto PassportTest in una nuov
 
 ## ⚡ Quick Setup (5 minuti)
 
+### Opzione 1: Script Automatico (Raccomandato)
+
+```bash
+# Un comando fa tutto!
+./setup-dev.sh
+```
+
+Lo script:
+- ✅ Verifica dipendenze (PHP, Composer, Node.js)
+- ✅ Installa dipendenze Composer
+- ✅ Configura `.env` e genera APP_KEY
+- ✅ Crea database SQLite
+- ✅ Esegue migrations + seeders
+- ✅ Genera chiavi Passport
+- ✅ Salva credenziali OAuth in `extras/.oauth-credentials`
+
+Poi avvia il server:
+
+```bash
+php artisan serve
+```
+
+**✅ FATTO!** Il progetto è pronto per essere testato.
+
+### Opzione 2: Setup Manuale
+
 ```bash
 # 1. Clona repository (o naviga nella cartella del progetto)
 cd /var/www/_bases/passporttest
@@ -139,18 +165,28 @@ BASE_URL=http://127.0.0.1:8000
 php artisan serve
 ```
 
-### 3. Esegui lo Script di Test
+### 3. Esegui lo Script di Test (Multi-Language)
+
+Scegli il linguaggio che preferisci:
 
 ```bash
 # In un altro terminale
+
+# PHP
 php extras/create_survey_contacts.php
+
+# Node.js (richiede Node 18+)
+node extras/create_survey_contacts.js
+
+# Python (richiede requests: pip install requests)
+python3 extras/create_survey_contacts.py
 ```
 
-**Output Atteso:**
+**Output Atteso (tutti i linguaggi):**
 
 ```
 🔑 Credenziali caricate da: extras/.oauth-credentials
-   Client ID: 0199c0ad-608c-7318-82a5-aa5523f330a8
+   Client ID: 0199c4b4-1c58-71ee-bdcd-a722cd52f45c
    Base URL: http://127.0.0.1:8000
 
 🔐 STEP 1: Ottenimento access token via Client Credentials
@@ -174,6 +210,8 @@ Risposta server:
     "contacts_created": 3
 }
 ```
+
+**Nota:** Tutti gli script caricano automaticamente le credenziali da `extras/.oauth-credentials` - **nessuna configurazione manuale richiesta!**
 
 ---
 

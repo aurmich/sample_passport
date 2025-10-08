@@ -1,0 +1,23 @@
+{
+  "name": "passporttest-client-scripts",
+  "version": "1.0.0",
+  "description": "Client integration scripts for PassportTest OAuth2 API",
+  "type": "module",
+  "scripts": {
+    "test": "node create_survey_contacts.js",
+    "test:php": "php create_survey_contacts.php",
+    "test:python": "python3 create_survey_contacts.py"
+  },
+  "keywords": [
+    "oauth2",
+    "laravel",
+    "passport",
+    "api",
+    "client"
+  ],
+  "author": "Development Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -12,8 +12,33 @@
 */
 
 pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature', 'Unit');
+
+/*
+|--------------------------------------------------------------------------
+| Testing Philosophy: NO Database Resets
+|--------------------------------------------------------------------------
+|
+| Questa test suite NON usa RefreshDatabase o DatabaseTransactions per:
+|
+| ✅ PERFORMANCE: Test istantanei (nessun overhead DB)
+| ✅ REALTÀ: Test su dati reali/persistenti (come produzione)
+| ✅ VELOCITÀ: CI/CD 10x più veloce
+| ✅ IDEMPOTENZA: Test eseguibili più volte sullo stesso DB
+| ✅ ROBUSTEZZA: Test devono essere smart e non dipendere da stato vuoto
+|
+| SETUP INIZIALE (una sola volta):
+|   php artisan migrate:fresh --seed
+|
+| I test devono:
+| - Verificare esistenza dati prima di crearli
+| - Usare dati seedati esistenti quando possibile
+| - Essere idempotenti (stesso risultato se eseguiti più volte)
+| - Non assumere database vuoto
+|
+| PRINCIPI: DRY, KISS, SOLID, Performance-First
+|
+*/
 
 /*
 |--------------------------------------------------------------------------

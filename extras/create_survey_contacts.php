@@ -1,82 +1,76 @@
 <?php
 
-/**
- * create_survey_contacts.php
- *
- * File unificato per:
- * 1. Ottenere access token via Client Credentials Grant
- * 2. Inviare survey_id e array contacts
- * 3. Il controller verifica la policy (se il client può aggiornare quel survey)
- * 4. Crea i contatti per il survey
- */
-
 declare(strict_types=1);
 
+/**
+ * ===============================================================================
+ * Survey Contacts API Integration Example - PHP
+ * ===============================================================================
+ *
+ * OAuth2 Client Credentials Grant (server-to-server authentication)
+ *
+ * SETUP:
+ * 1. Sostituisci CLIENT_ID e CLIENT_SECRET con le tue credenziali OAuth
+ * 2. Esegui: php create_survey_contacts.php
+ *
+ * PRINCIPLES: DRY, KISS, SOLID, Robust Error Handling
+ * ===============================================================================
+ */
+
 // ===== CONFIGURAZIONE =====
-// ⚠️ IMPORTANTE: Sostituisci questi valori con le tue credenziali OAuth2
-//
-// Per ottenere le credenziali:
-// 1. Esegui: php artisan migrate:fresh --seed
-// 2. Le credenziali verranno mostrate nell'output del seeder
-// 3. Oppure leggi il file: extras/.oauth-credentials (generato automaticamente)
-//
-// Esempio credenziali (da .oauth-credentials dopo il seeding):
-// CLIENT_ID: 0199c296-68d8-710a-a65a-ff4d3e749e42
-// CLIENT_SECRET: tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks
+// ⚠️ SOSTITUISCI CON LE TUE CREDENZIALI OAUTH2
+const CLIENT_ID = '0199c4b4-1c58-71ee-bdcd-a722cd52f45c';
+const CLIENT_SECRET = 'bADz2nOndPukIKeKEHzfXLC3hx140yyPrjC0lRYd';
+const BASE_URL = 'http://127.0.0.1:8000';
 
-$clientId = 'YOUR_CLIENT_ID_HERE';
-$clientSecret = 'YOUR_CLIENT_SECRET_HERE';
-$baseUrl = 'http://127.0.0.1:8000';
-
-// Dati da inviare
-$surveyId = 1; // ID del survey (deve appartenere al client OAuth)
-$contacts = [
+// ===== DATI DEL SURVEY =====
+const SURVEY_ID = 1;
+const CONTACTS = [
     [
         'name' => 'Mario Rossi',
         'email' => 'mario.rossi@example.com',
         'phone' => '+39 123 456 7890',
-        'data' => [
-            'age' => 35,
-            'city' => 'Milano',
-        ],
+        'data' => ['age' => 35, 'city' => 'Milano'],
     ],
     [
         'name' => 'Luigi Verdi',
         'email' => 'luigi.verdi@example.com',
         'phone' => '+39 098 765 4321',
-        'data' => [
-            'age' => 28,
-            'city' => 'Roma',
-        ],
+        'data' => ['age' => 28, 'city' => 'Roma'],
     ],
     [
         'name' => 'Anna Bianchi',
         'email' => 'anna.bianchi@example.com',
-        'data' => [
-            'age' => 42,
-            'city' => 'Torino',
-        ],
+        'data' => ['age' => 42, 'city' => 'Torino'],
     ],
 ];
 
-// ===== FUNZIONI HELPER =====
+// ===== HTTP CLIENT (DRY Principle) =====
 
 /**
- * Esegue una richiesta POST con form-urlencoded.
- *
  * @param  array<string, string>  $data
- *
- * @return array{0: int, 1: string}
+ * @return array{status: int, body: string}
  */
-function http_post_form(string $url, array $data): array
+function http_post(string $url, array $data, ?string $token = null, bool $json = false): array
 {
-    $ch = curl_init();
+    $ch = curl_init($url);
+
+    $headers = ['Accept: application/json'];
+    $postData = $json ? json_encode($data) : http_build_query($data);
+
+    if ($json) {
+        $headers[] = 'Content-Type: application/json';
+    }
+
+    if ($token !== null) {
+        $headers[] = "Authorization: Bearer {$token}";
+    }
+
     curl_setopt_array($ch, [
-        CURLOPT_URL => $url,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => http_build_query($data),
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_POSTFIELDS => $postData,
+        CURLOPT_HTTPHEADER => $headers,
     ]);
 
     $response = curl_exec($ch);
@@ -84,57 +78,21 @@ function http_post_form(string $url, array $data): array
     if (curl_errno($ch)) {
         $error = curl_error($ch);
         curl_close($ch);
-        throw new RuntimeException("CURL error: {$error}");
+        throw new RuntimeException("HTTP Request Failed: {$error}");
     }
 
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 
-    return [$code, $response];
+    return ['status' => $status, 'body' => $response];
 }
 
 /**
- * Esegue una richiesta POST con JSON.
- *
- * @param  array<string, mixed>  $data
- *
- * @return array{0: int, 1: string}
+ * Terminal color output (KISS Principle)
  */
-function http_post_json(string $url, array $data, string $token): array
+function out(string $message, string $color = ''): void
 {
-    $ch = curl_init();
-    curl_setopt_array($ch, [
-        CURLOPT_URL => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode($data),
-        CURLOPT_HTTPHEADER => [
-            'Accept: application/json',
-            'Content-Type: application/json',
-            'Authorization: Bearer '.$token,
-        ],
-    ]);
-
-    $response = curl_exec($ch);
-
-    if (curl_errno($ch)) {
-        $error = curl_error($ch);
-        curl_close($ch);
-        throw new RuntimeException("CURL error: {$error}");
-    }
-
-    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
-    return [$code, $response];
-}
-
-/**
- * Colora il testo per il terminale.
- */
-function color(string $text, string $color): string
-{
-    $colors = [
+    static $colors = [
         'green' => "\033[32m",
         'red' => "\033[31m",
         'yellow' => "\033[33m",
@@ -142,91 +100,130 @@ function color(string $text, string $color): string
         'reset' => "\033[0m",
     ];
 
-    return ($colors[$color] ?? '').$text.$colors['reset'];
+    echo ($colors[$color] ?? '').$message.$colors['reset'];
 }
 
-// ===== STEP 1: OTTIENI TOKEN =====
-echo color("\n🔐 STEP 1: Ottenimento access token via Client Credentials\n", 'blue');
-echo str_repeat('=', 70)."\n";
+// ===== BUSINESS LOGIC (Single Responsibility) =====
 
-try {
-    [$code, $response] = http_post_form(
-        rtrim($baseUrl, '/').'/oauth/token',
+/**
+ * Step 1: Ottieni OAuth2 Access Token
+ */
+function get_access_token(): string
+{
+    out("\n🔐 STEP 1: Ottenimento Access Token\n", 'blue');
+    out(str_repeat('=', 70)."\n");
+
+    $response = http_post(
+        BASE_URL.'/oauth/token',
         [
             'grant_type' => 'client_credentials',
-            'client_id' => $clientId,
-            'client_secret' => $clientSecret,
+            'client_id' => CLIENT_ID,
+            'client_secret' => CLIENT_SECRET,
             'scope' => '',
         ]
     );
 
-    if ($code !== 200) {
-        echo color("❌ Errore HTTP {$code}:\n", 'red');
-        echo $response."\n";
+    if ($response['status'] !== 200) {
+        out("❌ Errore HTTP {$response['status']}\n", 'red');
+        out($response['body']."\n");
         exit(1);
     }
 
-    $tokenData = json_decode($response, true);
+    $data = json_decode($response['body'], true);
 
-    if (! is_array($tokenData) || ! isset($tokenData['access_token'])) {
-        echo color("❌ Risposta token inattesa:\n", 'red');
-        echo $response."\n";
+    if (! isset($data['access_token'])) {
+        out("❌ Risposta token non valida\n", 'red');
         exit(1);
     }
 
-    $accessToken = $tokenData['access_token'];
-    $expiresIn = $tokenData['expires_in'] ?? 'N/A';
+    out("✅ Token ottenuto\n", 'green');
+    out("   Type: {$data['token_type']}\n");
+    out("   Expires: {$data['expires_in']}s\n");
+    out('   Token: '.substr($data['access_token'], 0, 40)."...\n");
 
-    echo color("✅ Token ottenuto con successo!\n", 'green');
-    echo "   Token Type: {$tokenData['token_type']}\n";
-    echo "   Expires In: {$expiresIn} secondi\n";
-    echo '   Access Token: '.substr($accessToken, 0, 50)."...\n";
-} catch (Exception $e) {
-    echo color("❌ Errore: {$e->getMessage()}\n", 'red');
+    return $data['access_token'];
+}
+
+/**
+ * Step 2: Crea contatti per il survey
+ */
+function create_survey_contacts(string $token): void
+{
+    out("\n📝 STEP 2: Creazione Contatti\n", 'blue');
+    out(str_repeat('=', 70)."\n");
+    out('Survey ID: '.SURVEY_ID."\n");
+    out('Contatti: '.count(CONTACTS)."\n\n");
+
+    $response = http_post(
+        BASE_URL.'/api/surveys/contacts',
+        [
+            'survey_id' => SURVEY_ID,
+            'contacts' => CONTACTS,
+        ],
+        $token,
+        json: true
+    );
+
+    $data = json_decode($response['body'], true);
+
+    match ($response['status']) {
+        201 => handle_success($data),
+        403 => handle_forbidden($data),
+        404 => handle_not_found(),
+        422 => handle_validation_error($data),
+        default => handle_error($response),
+    };
+}
+
+// ===== RESPONSE HANDLERS (Open/Closed Principle) =====
+
+function handle_success(array $data): void
+{
+    out("✅ Contatti creati con successo!\n\n", 'green');
+    out("Risposta:\n");
+    out(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n");
+    exit(0);
+}
+
+function handle_forbidden(array $data): void
+{
+    out("⛔ Permesso negato (403)\n\n", 'red');
+    out("Dettagli:\n");
+    out(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n");
     exit(1);
 }
 
-// ===== STEP 2: INVIA CONTATTI PER IL SURVEY =====
-echo color("\n📝 STEP 2: Creazione contatti per il survey\n", 'blue');
-echo str_repeat('=', 70)."\n";
-echo "Survey ID: {$surveyId}\n";
-echo 'Numero contatti: '.count($contacts)."\n\n";
+function handle_not_found(): void
+{
+    out("❌ Survey non trovato (404)\n", 'red');
+    exit(1);
+}
+
+function handle_validation_error(array $data): void
+{
+    out("⚠️  Errore validazione (422)\n\n", 'yellow');
+    out("Dettagli:\n");
+    out(json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n");
+    exit(1);
+}
+
+function handle_error(array $response): void
+{
+    out("❌ Errore HTTP {$response['status']}\n", 'red');
+    out($response['body']."\n");
+    exit(1);
+}
+
+// ===== MAIN EXECUTION =====
 
 try {
-    [$code, $response] = http_post_json(
-        rtrim($baseUrl, '/').'/api/surveys/contacts',
-        [
-            'survey_id' => $surveyId,
-            'contacts' => $contacts,
-        ],
-        $accessToken
-    );
+    out("\n🚀 Survey Contacts API Integration\n", 'blue');
+    out("Client ID: ".substr(CLIENT_ID, 0, 20)."...\n");
+    out("Base URL: ".BASE_URL."\n");
 
-    $responseData = json_decode($response, true);
-
-    if ($code === 201) {
-        echo color("✅ Contatti creati con successo!\n\n", 'green');
-        echo "Risposta server:\n";
-        echo json_encode($responseData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n";
-    } elseif ($code === 403) {
-        echo color("⛔ Permesso negato (403)\n\n", 'red');
-        echo "Il client autenticato non ha il permesso di creare contatti per questo survey.\n";
-        echo "Dettagli:\n";
-        echo json_encode($responseData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n";
-    } elseif ($code === 422) {
-        echo color("⚠️  Errore di validazione (422)\n\n", 'yellow');
-        echo "I dati inviati non sono validi:\n";
-        echo json_encode($responseData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n";
-    } elseif ($code === 404) {
-        echo color("❌ Survey non trovato (404)\n\n", 'red');
-        echo "Il survey_id specificato non esiste nel database.\n";
-    } else {
-        echo color("❌ Errore HTTP {$code}\n\n", 'red');
-        echo $response."\n";
-    }
-
-    exit($code === 201 ? 0 : 1);
-} catch (Exception $e) {
-    echo color("❌ Errore: {$e->getMessage()}\n", 'red');
+    $token = get_access_token();
+    create_survey_contacts($token);
+} catch (Throwable $e) {
+    out("\n❌ Fatal Error: {$e->getMessage()}\n", 'red');
     exit(1);
 }
