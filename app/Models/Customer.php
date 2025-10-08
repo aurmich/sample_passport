@@ -20,6 +20,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class Customer extends Model
 {
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
     protected $fillable = [
         'name',
         'code',

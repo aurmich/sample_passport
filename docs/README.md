@@ -108,13 +108,29 @@ Vedi `./api-architecture.md` per dettagli completi sulla struttura:
 
 ## 🚀 Quick Start
 
-**Prima volta con questo progetto?** → Leggi [`quick-start.md`](./quick-start.md)
+**Prima volta con questo progetto?**
 
-Guida completa per:
-- Setup iniziale (database, Passport, client OAuth)
+### ⚡ Setup Automatico (Raccomandato)
+→ Leggi [`INSTALLATION.md`](./INSTALLATION.md) - **Setup in 5 minuti con seeders automatici**
+
+Crea automaticamente:
+- 4 Users (Mario, Luigi, Anna, Paolo)
+- 3 Customers (ACME Inc, Tech Corp, Startup XYZ)
+- 2 OAuth Clients (con credenziali in `extras/.oauth-credentials`)
+- 4 Surveys pre-configurati
+- Tutte le relazioni necessarie
+
+```bash
+composer install && php artisan migrate:fresh --seed && php artisan passport:keys
+```
+
+### 🔧 Setup Manuale (Avanzato)
+→ Leggi [`quick-start.md`](./quick-start.md)
+
+Guida manuale per:
+- Setup passo-passo (database, Passport, client OAuth)
 - Configurazione client con owner (⚠️ CRITICO)
-- Creazione survey e customers
-- Test API
+- Creazione survey e customers personalizzati
 - Troubleshooting comuni
 
 ## Prossimi Passi
@@ -183,12 +199,15 @@ composer qa            # @analyse+Rector+Deptrac+PHPCPD
 composer qa-full       # @qa+Coverage+Infection+Metrics
 ```
 
-**Test Status**: ✅ 48 test passing, 5 skipped (100% success rate)
+**Test Status**: ✅ 85 test passing, 5 skipped (100% success rate, 198 assertions)
+
+**Latest QA Report**: 📊 [`QA_REPORT_2025-10-08.md`](./QA_REPORT_2025-10-08.md) - **Grade: A+ (95.7%)**
 
 **Note**:
 - Guida completa testing: `./TESTING.md`
 - Code coverage setup: `./coverage-setup.md`
 - Testing configuration: `./testing-configuration.md`
+- Latest QA Report: `./QA_REPORT_2025-10-08.md`
 
 ## Troubleshooting & Common Errors
 
@@ -213,20 +232,46 @@ php artisan tinker                      # Query database manuale
 
 ## Script utili
 
-### Script Unificato ⚡
-- **`extras/create_survey_contacts.php`**: unico script che fa tutto:
-  - Ottiene access token via Client Credentials
-  - Invia survey_id e array contacts
-  - Il controller verifica la policy
-  - Crea i contatti nel database
-  - Output colorato e gestione errori completa
+### 📦 Client Integration Examples (Multi-Language)
+
+Script di esempio per integrare l'API Survey/Contacts - **Disponibili in 3 linguaggi**:
+
+| File | Linguaggio | Requisiti |
+|------|-----------|-----------|
+| `extras/create_survey_contacts.php` | PHP 8.2+ | cURL extension |
+| `extras/create_survey_contacts.js` | Node.js 18+ | Nessuno (fetch nativo) |
+| `extras/create_survey_contacts.py` | Python 3.10+ | `pip install requests` |
+
+**Funzionalità:**
+- ✅ Autenticazione OAuth2 Client Credentials
+- ✅ Creazione contatti per survey
+- ✅ Policy check automatico
+- ✅ Output colorato e gestione errori completa
+- ✅ Template pronti per i clienti (server-to-server)
 
 **Utilizzo:**
+
 ```bash
-php extras/create_survey_contacts.php
+# 1. Setup iniziale (genera credenziali)
+php artisan migrate:fresh --seed
+
+# 2. Configura script (copia CLIENT_ID e CLIENT_SECRET da output o da extras/.oauth-credentials)
+# Esempio: CLIENT_ID = '0199c296-68d8-710a-a65a-ff4d3e749e42'
+
+# 3. Avvia server
+php artisan serve
+
+# 4. Esegui script (scegli il linguaggio)
+php extras/create_survey_contacts.php      # PHP
+node extras/create_survey_contacts.js      # JavaScript
+python3 extras/create_survey_contacts.py   # Python
 ```
 
-**Nota**: Tutti i vecchi script duplicati sono stati rimossi seguendo il principio **DRY**.
+**📚 Documentazione Completa**: [`extras/README.md`](../extras/README.md)
+
+**⚠️ Nota per i Clienti**: Questi script sono **template da distribuire** ai clienti che devono integrare l'API nei loro sistemi. Le credenziali sono hardcoded (placeholder) e devono essere sostituite con valori reali.
+
+**Credenziali OAuth**: Generate automaticamente dai seeder e salvate in `extras/.oauth-credentials` (solo reference).
 
 ## Documentazione Passport
 

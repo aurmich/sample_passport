@@ -9,7 +9,7 @@ use App\Models\Survey;
 use Illuminate\Support\Collection;
 use Spatie\QueueableAction\QueueableAction;
 
-class CreateContactsForSurveyAction
+final class CreateContactsForSurveyAction
 {
     use QueueableAction;
 

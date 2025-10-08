@@ -13,12 +13,23 @@
 declare(strict_types=1);
 
 // ===== CONFIGURAZIONE =====
-$clientId = '0199c096-942f-72f5-9d10-64c5d98b2985';
-$clientSecret = '$2y$12$B0YPSEpChoczs1MqormnY.bgGJNUNS3DtUv995MVb6tuctC9C4x.2';
+// ⚠️ IMPORTANTE: Sostituisci questi valori con le tue credenziali OAuth2
+//
+// Per ottenere le credenziali:
+// 1. Esegui: php artisan migrate:fresh --seed
+// 2. Le credenziali verranno mostrate nell'output del seeder
+// 3. Oppure leggi il file: extras/.oauth-credentials (generato automaticamente)
+//
+// Esempio credenziali (da .oauth-credentials dopo il seeding):
+// CLIENT_ID: 0199c296-68d8-710a-a65a-ff4d3e749e42
+// CLIENT_SECRET: tT5KZn6xYm5sM87JWfQBNxEgruZjUZ5IE8qmW0Ks
+
+$clientId = 'YOUR_CLIENT_ID_HERE';
+$clientSecret = 'YOUR_CLIENT_SECRET_HERE';
 $baseUrl = 'http://127.0.0.1:8000';
 
 // Dati da inviare
-$surveyId = 1; // ID del survey (deve appartenere al client)
+$surveyId = 1; // ID del survey (deve appartenere al client OAuth)
 $contacts = [
     [
         'name' => 'Mario Rossi',
@@ -54,6 +65,7 @@ $contacts = [
  * Esegue una richiesta POST con form-urlencoded.
  *
  * @param  array<string, string>  $data
+ *
  * @return array{0: int, 1: string}
  */
 function http_post_form(string $url, array $data): array
@@ -85,6 +97,7 @@ function http_post_form(string $url, array $data): array
  * Esegue una richiesta POST con JSON.
  *
  * @param  array<string, mixed>  $data
+ *
  * @return array{0: int, 1: string}
  */
 function http_post_json(string $url, array $data, string $token): array

@@ -17,7 +17,6 @@ class SurveyController extends Controller
     public function __construct(
         private readonly CreateContactsForSurveyAction $createContacts,
     ) {
-        //
     }
 
     /**

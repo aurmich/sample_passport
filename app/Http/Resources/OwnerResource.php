@@ -11,7 +11,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin User
  */
-class OwnerResource extends JsonResource
+final class OwnerResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
