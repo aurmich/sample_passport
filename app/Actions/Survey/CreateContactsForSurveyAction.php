@@ -17,7 +17,6 @@ final class CreateContactsForSurveyAction
      * Create multiple contacts for a survey.
      *
      * @param  array<int, array{name: string, email: string, phone?: string, data?: array<string, mixed>}>  $contactsData
-     *
      * @return Collection<int, Contact>
      */
     public function execute(Survey $survey, array $contactsData): Collection

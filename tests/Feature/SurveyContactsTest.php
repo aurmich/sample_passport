@@ -16,12 +16,16 @@ use Laravel\Passport\Passport;
 uses(DatabaseTransactions::class);
 
 beforeEach(function (): void {
-    $this->artisan('passport:keys', ['--force' => true]);
+    $this->artisan('passport:keys', [
+        '--force' => true,
+    ]);
 });
 
 test('authenticated client can create contacts for own survey via customer', function (): void {
     // Setup: User → Client (OAuth) + Customer → Survey
-    $user = User::factory()->create(['name' => 'Mario']);
+    $user = User::factory()->create([
+        'name' => 'Mario',
+    ]);
 
     // Client OAuth per API
     $client = $user->clients()->create([
@@ -39,11 +43,19 @@ test('authenticated client can create contacts for own survey via customer', fun
     ]);
 
     // User appartiene a Customer
-    $customer->users()->attach($user, ['role' => 'admin']);
+    $customer->users()->attach($user, [
+        'role' => 'admin',
+    ]);
 
     // Survey assegnato a Customer
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
-    $customer->surveys()->attach($survey, ['assigned_at' => now(), 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test Survey',
+        'status' => 'active',
+    ]);
+    $customer->surveys()->attach($survey, [
+        'assigned_at' => now(),
+        'status' => 'active',
+    ]);
 
     Passport::actingAsClient($client);
 
@@ -54,7 +66,9 @@ test('authenticated client can create contacts for own survey via customer', fun
                 'name' => 'Contact 1',
                 'email' => 'contact1@test.it',
                 'phone' => '+39 123 456 7890',
-                'data' => ['age' => 35],
+                'data' => [
+                    'age' => 35,
+                ],
             ],
             [
                 'name' => 'Contact 2',
@@ -95,7 +109,9 @@ test('user cannot create contacts if no common customer', function (): void {
         'name' => 'Customer A',
         'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
     ]);
-    $customerA->users()->attach($user1, ['role' => 'admin']);
+    $customerA->users()->attach($user1, [
+        'role' => 'admin',
+    ]);
 
     // User2 → Customer B → Survey Y
     $user2 = User::factory()->create();
@@ -103,9 +119,14 @@ test('user cannot create contacts if no common customer', function (): void {
         'name' => 'Customer B',
         'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
     ]);
-    $customerB->users()->attach($user2, ['role' => 'admin']);
+    $customerB->users()->attach($user2, [
+        'role' => 'admin',
+    ]);
 
-    $survey = Survey::create(['name' => 'Survey Y', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Survey Y',
+        'status' => 'active',
+    ]);
     $customerB->surveys()->attach($survey);
 
     // User1 prova ad accedere a Survey di Customer B
@@ -114,7 +135,10 @@ test('user cannot create contacts if no common customer', function (): void {
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => $survey->id,
         'contacts' => [
-            ['name' => 'Test', 'email' => 'test@test.it'],
+            [
+                'name' => 'Test',
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 
@@ -127,12 +151,17 @@ test('user cannot create contacts if no common customer', function (): void {
 });
 
 test('unauthenticated request returns 401', function (): void {
-    $survey = Survey::create(['name' => 'Test']);
+    $survey = Survey::create([
+        'name' => 'Test',
+    ]);
 
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => $survey->id,
         'contacts' => [
-            ['name' => 'Test', 'email' => 'test@test.it'],
+            [
+                'name' => 'Test',
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 
@@ -153,7 +182,10 @@ test('validation fails with missing survey_id', function (): void {
 
     $response = $this->postJson('/api/surveys/contacts', [
         'contacts' => [
-            ['name' => 'Test', 'email' => 'test@test.it'],
+            [
+                'name' => 'Test',
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 
@@ -176,7 +208,10 @@ test('validation fails with invalid survey_id', function (): void {
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => 99999,
         'contacts' => [
-            ['name' => 'Test', 'email' => 'test@test.it'],
+            [
+                'name' => 'Test',
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 
@@ -192,7 +227,10 @@ test('validation fails with empty contacts array', function (): void {
     ]);
     $customer->users()->attach($user);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customer->surveys()->attach($survey);
 
     $client = $user->clients()->create([
@@ -222,7 +260,10 @@ test('validation fails with missing contact name', function (): void {
     ]);
     $customer->users()->attach($user);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customer->surveys()->attach($survey);
 
     $client = $user->clients()->create([
@@ -238,7 +279,9 @@ test('validation fails with missing contact name', function (): void {
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => $survey->id,
         'contacts' => [
-            ['email' => 'test@test.it'],
+            [
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 
@@ -254,7 +297,10 @@ test('validation fails with invalid email', function (): void {
     ]);
     $customer->users()->attach($user);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customer->surveys()->attach($survey);
 
     $client = $user->clients()->create([
@@ -270,7 +316,10 @@ test('validation fails with invalid email', function (): void {
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => $survey->id,
         'contacts' => [
-            ['name' => 'Test', 'email' => 'invalid-email'],
+            [
+                'name' => 'Test',
+                'email' => 'invalid-email',
+            ],
         ],
     ]);
 
@@ -284,10 +333,17 @@ test('can create contacts with optional fields', function (): void {
         'name' => fake()->company(),
         'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
     ]);
-    $customer->users()->attach($user, ['role' => 'admin']);
+    $customer->users()->attach($user, [
+        'role' => 'admin',
+    ]);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
-    $customer->surveys()->attach($survey, ['assigned_at' => now()]);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
+    $customer->surveys()->attach($survey, [
+        'assigned_at' => now(),
+    ]);
 
     $client = $user->clients()->create([
         'name' => 'Test Client',
@@ -306,7 +362,10 @@ test('can create contacts with optional fields', function (): void {
                 'name' => 'Test User',
                 'email' => 'test@test.it',
                 'phone' => '+39 123 456 7890',
-                'data' => ['custom' => 'field', 'age' => 30],
+                'data' => [
+                    'custom' => 'field',
+                    'age' => 30,
+                ],
             ],
         ],
     ]);
@@ -321,7 +380,10 @@ test('can create contacts with optional fields', function (): void {
     expect($contact)
         ->not->toBeNull()
         ->phone->toBe('+39 123 456 7890')
-        ->and($contact->data)->toBe(['custom' => 'field', 'age' => 30]);
+        ->and($contact->data)->toBe([
+            'custom' => 'field',
+            'age' => 30,
+        ]);
 });
 
 test('survey not found returns 404', function (): void {
@@ -339,7 +401,10 @@ test('survey not found returns 404', function (): void {
     $response = $this->postJson('/api/surveys/contacts', [
         'survey_id' => 99999,
         'contacts' => [
-            ['name' => 'Test', 'email' => 'test@test.it'],
+            [
+                'name' => 'Test',
+                'email' => 'test@test.it',
+            ],
         ],
     ]);
 

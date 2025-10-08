@@ -7,16 +7,16 @@ use Symplify\EasyCodingStandard\ValueObject\Set\SetList;
 
 return ECSConfig::configure()
     ->withPaths([
-        __DIR__ . '/app',
-        __DIR__ . '/tests',
-        __DIR__ . '/routes',
-        __DIR__ . '/config',
-        __DIR__ . '/database',
+        __DIR__.'/app',
+        __DIR__.'/tests',
+        __DIR__.'/routes',
+        __DIR__.'/config',
+        __DIR__.'/database',
     ])
     ->withSkip([
-        __DIR__ . '/bootstrap/cache',
-        __DIR__ . '/storage',
-        __DIR__ . '/vendor',
+        __DIR__.'/bootstrap/cache',
+        __DIR__.'/storage',
+        __DIR__.'/vendor',
     ])
     ->withSets([
         SetList::PSR_12,

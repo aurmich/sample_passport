@@ -8,8 +8,6 @@ use App\Models\Survey;
 use App\Models\User;
 
 /**
- * SurveyPolicy
- *
  * ARCHITETTURA MANY-TO-MANY:
  * User ↔ Customer ↔ Survey
  *

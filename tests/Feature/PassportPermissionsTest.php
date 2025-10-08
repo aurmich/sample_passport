@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Models\Client;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Passport\Passport;
@@ -12,7 +14,9 @@ uses(DatabaseTransactions::class);
 
 beforeEach(function () {
     // Install Passport keys
-    $this->artisan('passport:keys', ['--force' => true]);
+    $this->artisan('passport:keys', [
+        '--force' => true,
+    ]);
 
     // ⚠️ CRITICO: Pulisci cache Spatie Permission
     // DatabaseTransactions fa rollback DB, ma Spatie casha le permissions
@@ -20,13 +24,28 @@ beforeEach(function () {
     app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
     // Create permissions (firstOrCreate per sicurezza con cache Spatie)
-    Permission::firstOrCreate(['name' => 'api.read', 'guard_name' => 'api']);
-    Permission::firstOrCreate(['name' => 'api.write', 'guard_name' => 'api']);
-    Permission::firstOrCreate(['name' => 'api.delete', 'guard_name' => 'api']);
+    Permission::firstOrCreate([
+        'name' => 'api.read',
+        'guard_name' => 'api',
+    ]);
+    Permission::firstOrCreate([
+        'name' => 'api.write',
+        'guard_name' => 'api',
+    ]);
+    Permission::firstOrCreate([
+        'name' => 'api.delete',
+        'guard_name' => 'api',
+    ]);
 
     // Create roles
-    $adminRole = Role::firstOrCreate(['name' => 'admin-client', 'guard_name' => 'api']);
-    $readerRole = Role::firstOrCreate(['name' => 'reader-client', 'guard_name' => 'api']);
+    $adminRole = Role::firstOrCreate([
+        'name' => 'admin-client',
+        'guard_name' => 'api',
+    ]);
+    $readerRole = Role::firstOrCreate([
+        'name' => 'reader-client',
+        'guard_name' => 'api',
+    ]);
 
     // Assign permissions to roles (check per evitare re-assign)
     if (! $adminRole->hasPermissionTo('api.read')) {
@@ -38,7 +57,9 @@ beforeEach(function () {
 
     // Create clients con Faker unique per nomi univoci
     $this->adminClient = Client::firstOrCreate(
-        ['name' => 'Admin Test Client'],
+        [
+            'name' => 'Admin Test Client',
+        ],
         [
             'secret' => 'secret',
             'redirect_uris' => [],
@@ -51,7 +72,9 @@ beforeEach(function () {
     }
 
     $this->readerClient = Client::firstOrCreate(
-        ['name' => 'Reader Test Client'],
+        [
+            'name' => 'Reader Test Client',
+        ],
         [
             'secret' => 'secret',
             'redirect_uris' => [],
@@ -64,7 +87,9 @@ beforeEach(function () {
     }
 
     $this->clientWithoutPermissions = Client::firstOrCreate(
-        ['name' => 'No Permissions Client'],
+        [
+            'name' => 'No Permissions Client',
+        ],
         [
             'secret' => 'secret',
             'redirect_uris' => [],

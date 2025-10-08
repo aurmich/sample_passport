@@ -20,10 +20,17 @@ test('it can create a survey', function (): void {
 });
 
 test('survey can have many customers', function (): void {
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test Survey',
+        'status' => 'active',
+    ]);
 
-    $customer1 = Customer::create(['name' => 'Customer 1']);
-    $customer2 = Customer::create(['name' => 'Customer 2']);
+    $customer1 = Customer::create([
+        'name' => 'Customer 1',
+    ]);
+    $customer2 = Customer::create([
+        'name' => 'Customer 2',
+    ]);
 
     $survey->customers()->attach($customer1);
     $survey->customers()->attach($customer2);
@@ -33,7 +40,10 @@ test('survey can have many customers', function (): void {
 });
 
 test('survey has many contacts', function (): void {
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test Survey',
+        'status' => 'active',
+    ]);
 
     $contact1 = Contact::create([
         'survey_id' => $survey->id,

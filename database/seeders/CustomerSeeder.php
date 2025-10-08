@@ -59,19 +59,31 @@ class CustomerSeeder extends Seeder
 
         // 3. Collega Users a Customers (many-to-many con ruoli)
         // Mario: admin di ACME, member di Tech Corp
-        $acme->users()->attach($mario, ['role' => 'admin']);
-        $techCorp->users()->attach($mario, ['role' => 'member']);
+        $acme->users()->attach($mario, [
+            'role' => 'admin',
+        ]);
+        $techCorp->users()->attach($mario, [
+            'role' => 'member',
+        ]);
 
         // Luigi: manager di Tech Corp, member di Startup XYZ
-        $techCorp->users()->attach($luigi, ['role' => 'manager']);
-        $startupXyz->users()->attach($luigi, ['role' => 'member']);
+        $techCorp->users()->attach($luigi, [
+            'role' => 'manager',
+        ]);
+        $startupXyz->users()->attach($luigi, [
+            'role' => 'member',
+        ]);
 
         // Anna: admin di Startup XYZ
-        $startupXyz->users()->attach($anna, ['role' => 'admin']);
+        $startupXyz->users()->attach($anna, [
+            'role' => 'admin',
+        ]);
 
         // Paolo: viewer di ACME
         if ($paolo) {
-            $acme->users()->attach($paolo, ['role' => 'viewer']);
+            $acme->users()->attach($paolo, [
+                'role' => 'viewer',
+            ]);
         }
 
         $this->command->info('✅ Users collegati ai Customers con ruoli');

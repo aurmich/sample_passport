@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Models\Client;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -10,18 +12,36 @@ beforeEach(function () {
 
     // Create permissions - use firstOrCreate to avoid unique constraint issues
     Permission::firstOrCreate(
-        ['name' => 'test.permission', 'guard_name' => 'api'],
-        ['name' => 'test.permission', 'guard_name' => 'api']
+        [
+            'name' => 'test.permission',
+            'guard_name' => 'api',
+        ],
+        [
+            'name' => 'test.permission',
+            'guard_name' => 'api',
+        ]
     );
     Permission::firstOrCreate(
-        ['name' => 'another.permission', 'guard_name' => 'api'],
-        ['name' => 'another.permission', 'guard_name' => 'api']
+        [
+            'name' => 'another.permission',
+            'guard_name' => 'api',
+        ],
+        [
+            'name' => 'another.permission',
+            'guard_name' => 'api',
+        ]
     );
 
     // Create role
     $role = Role::firstOrCreate(
-        ['name' => 'test-role', 'guard_name' => 'api'],
-        ['name' => 'test-role', 'guard_name' => 'api']
+        [
+            'name' => 'test-role',
+            'guard_name' => 'api',
+        ],
+        [
+            'name' => 'test-role',
+            'guard_name' => 'api',
+        ]
     );
 
     // Sync permissions to role
@@ -100,8 +120,14 @@ test('it returns all permissions', function () {
 });
 
 test('it returns role names', function () {
-    Role::firstOrCreate(['name' => 'role1', 'guard_name' => 'api']);
-    Role::firstOrCreate(['name' => 'role2', 'guard_name' => 'api']);
+    Role::firstOrCreate([
+        'name' => 'role1',
+        'guard_name' => 'api',
+    ]);
+    Role::firstOrCreate([
+        'name' => 'role2',
+        'guard_name' => 'api',
+    ]);
 
     $this->client->assignRole(['role1', 'role2']);
 
@@ -117,7 +143,10 @@ test('it has correct guard name', function () {
 });
 
 test('it can check ability with array of abilities', function () {
-    Permission::firstOrCreate(['name' => 'extra.permission', 'guard_name' => 'api']);
+    Permission::firstOrCreate([
+        'name' => 'extra.permission',
+        'guard_name' => 'api',
+    ]);
 
     $this->client->givePermissionTo('test.permission');
 

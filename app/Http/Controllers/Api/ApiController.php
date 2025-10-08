@@ -165,8 +165,16 @@ final class ApiController extends Controller
     private function getMockUsers(): array
     {
         return [
-            ['id' => 1, 'name' => 'Mario Rossi', 'email' => 'mario@test.it'],
-            ['id' => 2, 'name' => 'Luigi Verdi', 'email' => 'luigi@test.it'],
+            [
+                'id' => 1,
+                'name' => 'Mario Rossi',
+                'email' => 'mario@test.it',
+            ],
+            [
+                'id' => 2,
+                'name' => 'Luigi Verdi',
+                'email' => 'luigi@test.it',
+            ],
         ];
     }
 

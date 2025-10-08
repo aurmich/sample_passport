@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Models\Client;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -11,7 +13,9 @@ uses(DatabaseTransactions::class);
 
 beforeEach(function () {
     // Install Passport keys
-    $this->artisan('passport:keys', ['--force' => true]);
+    $this->artisan('passport:keys', [
+        '--force' => true,
+    ]);
 
     // Create a basic client - verrà rollback automaticamente dopo ogni test
     $this->client = Client::create([

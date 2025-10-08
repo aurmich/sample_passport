@@ -14,7 +14,12 @@ final class Client extends BaseClient implements AuthorizableContract
     use Authorizable;
     use HasRoles;
 
-    /** @var string */
+    /**
+     * The name of the guard for Spatie Permission.
+     * REQUIRED BY Spatie\Permission\Traits\HasRoles - MUST be public.
+     *
+     * @var string
+     */
     public $guard_name = 'api';
 
     /**
@@ -27,6 +32,7 @@ final class Client extends BaseClient implements AuthorizableContract
     public function can($ability, $arguments = []): bool
     {
         if (is_iterable($ability)) {
+            /** @var iterable<string> $ability */
             return $this->hasAnyPermission($ability);
         }
 

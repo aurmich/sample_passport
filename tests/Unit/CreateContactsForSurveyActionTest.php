@@ -7,7 +7,10 @@ use App\Models\Contact;
 use App\Models\Survey;
 
 test('action creates contacts for survey', function (): void {
-    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => fake()->sentence(),
+        'status' => 'active',
+    ]);
 
     $name1 = fake()->name();
     $email1 = fake()->unique()->safeEmail();
@@ -20,12 +23,16 @@ test('action creates contacts for survey', function (): void {
             'name' => $name1,
             'email' => $email1,
             'phone' => $phone1,
-            'data' => ['age' => fake()->numberBetween(20, 60)],
+            'data' => [
+                'age' => fake()->numberBetween(20, 60),
+            ],
         ],
         [
             'name' => $name2,
             'email' => $email2,
-            'data' => ['age' => fake()->numberBetween(20, 60)],
+            'data' => [
+                'age' => fake()->numberBetween(20, 60),
+            ],
         ],
     ];
 
@@ -46,13 +53,19 @@ test('action creates contacts for survey', function (): void {
 });
 
 test('action persists contacts to database', function (): void {
-    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => fake()->sentence(),
+        'status' => 'active',
+    ]);
 
     $name = fake()->name();
     $email = fake()->unique()->safeEmail();
 
     $contactsData = [
-        ['name' => $name, 'email' => $email],
+        [
+            'name' => $name,
+            'email' => $email,
+        ],
     ];
 
     $action = new CreateContactsForSurveyAction;
@@ -70,7 +83,10 @@ test('action persists contacts to database', function (): void {
 });
 
 test('action handles multiple contacts correctly', function (): void {
-    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => fake()->sentence(),
+        'status' => 'active',
+    ]);
 
     $contactsData = [];
     for ($i = 1; $i <= 10; $i++) {

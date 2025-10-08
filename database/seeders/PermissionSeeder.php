@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -17,19 +19,46 @@ class PermissionSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Create permissions for API access
-        Permission::create(['name' => 'api.read', 'guard_name' => 'api']);
-        Permission::create(['name' => 'api.write', 'guard_name' => 'api']);
-        Permission::create(['name' => 'api.delete', 'guard_name' => 'api']);
+        Permission::create([
+            'name' => 'api.read',
+            'guard_name' => 'api',
+        ]);
+        Permission::create([
+            'name' => 'api.write',
+            'guard_name' => 'api',
+        ]);
+        Permission::create([
+            'name' => 'api.delete',
+            'guard_name' => 'api',
+        ]);
 
         // Create specific permissions
-        Permission::create(['name' => 'users.view', 'guard_name' => 'api']);
-        Permission::create(['name' => 'users.create', 'guard_name' => 'api']);
-        Permission::create(['name' => 'users.delete', 'guard_name' => 'api']);
+        Permission::create([
+            'name' => 'users.view',
+            'guard_name' => 'api',
+        ]);
+        Permission::create([
+            'name' => 'users.create',
+            'guard_name' => 'api',
+        ]);
+        Permission::create([
+            'name' => 'users.delete',
+            'guard_name' => 'api',
+        ]);
 
         // Create roles
-        $adminRole = Role::create(['name' => 'admin-client', 'guard_name' => 'api']);
-        $writerRole = Role::create(['name' => 'writer-client', 'guard_name' => 'api']);
-        $readerRole = Role::create(['name' => 'reader-client', 'guard_name' => 'api']);
+        $adminRole = Role::create([
+            'name' => 'admin-client',
+            'guard_name' => 'api',
+        ]);
+        $writerRole = Role::create([
+            'name' => 'writer-client',
+            'guard_name' => 'api',
+        ]);
+        $readerRole = Role::create([
+            'name' => 'reader-client',
+            'guard_name' => 'api',
+        ]);
 
         // Assign permissions to roles
         $adminRole->givePermissionTo([

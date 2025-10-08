@@ -9,13 +9,20 @@ use App\Policies\SurveyPolicy;
 
 test('user can update survey if has common customer', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'ACME Inc']);
+    $customer = Customer::create([
+        'name' => 'ACME Inc',
+    ]);
 
     // User appartiene a Customer
-    $customer->users()->attach($user, ['role' => 'admin']);
+    $customer->users()->attach($user, [
+        'role' => 'admin',
+    ]);
 
     // Survey assegnato a Customer
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test Survey',
+        'status' => 'active',
+    ]);
     $customer->surveys()->attach($survey);
 
     $policy = new SurveyPolicy;
@@ -27,8 +34,12 @@ test('user cannot update survey if no common customer', function (): void {
     $user1 = User::factory()->create();
     $user2 = User::factory()->create();
 
-    $customerA = Customer::create(['name' => 'Customer A']);
-    $customerB = Customer::create(['name' => 'Customer B']);
+    $customerA = Customer::create([
+        'name' => 'Customer A',
+    ]);
+    $customerB = Customer::create([
+        'name' => 'Customer B',
+    ]);
 
     // User1 → Customer A
     $customerA->users()->attach($user1);
@@ -37,7 +48,10 @@ test('user cannot update survey if no common customer', function (): void {
     $customerB->users()->attach($user2);
 
     // Survey → Customer B
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customerB->surveys()->attach($survey);
 
     $policy = new SurveyPolicy;
@@ -47,7 +61,10 @@ test('user cannot update survey if no common customer', function (): void {
 });
 
 test('null user cannot update survey', function (): void {
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
 
     $policy = new SurveyPolicy;
 
@@ -56,11 +73,18 @@ test('null user cannot update survey', function (): void {
 
 test('user can create contacts if has common customer', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'ACME Inc']);
+    $customer = Customer::create([
+        'name' => 'ACME Inc',
+    ]);
 
-    $customer->users()->attach($user, ['role' => 'member']);
+    $customer->users()->attach($user, [
+        'role' => 'member',
+    ]);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customer->surveys()->attach($survey);
 
     $policy = new SurveyPolicy;
@@ -72,13 +96,20 @@ test('user cannot create contacts if no common customer', function (): void {
     $user1 = User::factory()->create();
     $user2 = User::factory()->create();
 
-    $customerA = Customer::create(['name' => 'Customer A']);
-    $customerB = Customer::create(['name' => 'Customer B']);
+    $customerA = Customer::create([
+        'name' => 'Customer A',
+    ]);
+    $customerB = Customer::create([
+        'name' => 'Customer B',
+    ]);
 
     $customerA->users()->attach($user1);
     $customerB->users()->attach($user2);
 
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customerB->surveys()->attach($survey);
 
     $policy = new SurveyPolicy;
@@ -87,7 +118,10 @@ test('user cannot create contacts if no common customer', function (): void {
 });
 
 test('null user cannot create contacts', function (): void {
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
 
     $policy = new SurveyPolicy;
 
@@ -97,15 +131,26 @@ test('null user cannot create contacts', function (): void {
 test('user with multiple customers can access survey in any of them', function (): void {
     $user = User::factory()->create();
 
-    $customerA = Customer::create(['name' => 'Customer A']);
-    $customerB = Customer::create(['name' => 'Customer B']);
+    $customerA = Customer::create([
+        'name' => 'Customer A',
+    ]);
+    $customerB = Customer::create([
+        'name' => 'Customer B',
+    ]);
 
     // User appartiene a entrambi i customers
-    $customerA->users()->attach($user, ['role' => 'admin']);
-    $customerB->users()->attach($user, ['role' => 'member']);
+    $customerA->users()->attach($user, [
+        'role' => 'admin',
+    ]);
+    $customerB->users()->attach($user, [
+        'role' => 'member',
+    ]);
 
     // Survey solo in Customer B
-    $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Test',
+        'status' => 'active',
+    ]);
     $customerB->surveys()->attach($survey);
 
     $policy = new SurveyPolicy;
@@ -118,14 +163,21 @@ test('survey in multiple customers accessible by users of any customer', functio
     $userA = User::factory()->create();
     $userB = User::factory()->create();
 
-    $customerA = Customer::create(['name' => 'Customer A']);
-    $customerB = Customer::create(['name' => 'Customer B']);
+    $customerA = Customer::create([
+        'name' => 'Customer A',
+    ]);
+    $customerB = Customer::create([
+        'name' => 'Customer B',
+    ]);
 
     $customerA->users()->attach($userA);
     $customerB->users()->attach($userB);
 
     // Survey assegnato a ENTRAMBI i customers
-    $survey = Survey::create(['name' => 'Shared Survey', 'status' => 'active']);
+    $survey = Survey::create([
+        'name' => 'Shared Survey',
+        'status' => 'active',
+    ]);
     $customerA->surveys()->attach($survey);
     $customerB->surveys()->attach($survey);
 
