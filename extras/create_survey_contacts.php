@@ -19,8 +19,8 @@ declare(strict_types=1);
 
 // ===== CONFIGURAZIONE =====
 // ⚠️ SOSTITUISCI CON LE TUE CREDENZIALI OAUTH2
-const CLIENT_ID = '0199c4b4-1c58-71ee-bdcd-a722cd52f45c';
-const CLIENT_SECRET = 'bADz2nOndPukIKeKEHzfXLC3hx140yyPrjC0lRYd';
+const CLIENT_ID = '0199c4d4-579c-71d1-8b77-68002a29db25';
+const CLIENT_SECRET = 'mYuIcOjLayrmxeH0G4DtNjLd5PhDtHUDdgEEbSE8';
 const BASE_URL = 'http://127.0.0.1:8000';
 
 // ===== DATI DEL SURVEY =====
@@ -218,8 +218,8 @@ function handle_error(array $response): void
 
 try {
     out("\n🚀 Survey Contacts API Integration\n", 'blue');
-    out("Client ID: ".substr(CLIENT_ID, 0, 20)."...\n");
-    out("Base URL: ".BASE_URL."\n");
+    out('Client ID: '.substr(CLIENT_ID, 0, 20)."...\n");
+    out('Base URL: '.BASE_URL."\n");
 
     $token = get_access_token();
     create_survey_contacts($token);

@@ -15,7 +15,7 @@ use App\Models\User;
  *
  * Authorization:
  * - User ha accesso al Survey se appartiene a un Customer che ha quel Survey
- * - Verifica: User e Survey devono avere almeno 1 Customer in comune
+ * - Verifica: User e Survey devono avere almeno final 1 Customer in comune
  * - Many-to-many: User può avere N customers, Survey può avere N customers
  */
 class SurveyPolicy
@@ -30,7 +30,7 @@ class SurveyPolicy
      */
     public function update(?User $user, Survey $survey): bool
     {
-        if ($user === null) {
+        if (! $user instanceof \App\Models\User) {
             return false;
         }
 

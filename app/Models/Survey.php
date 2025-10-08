@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *
  * ARCHITETTURA MANY-TO-MANY:
  * - Survey ↔ Customer (many-to-many via customer_survey pivot)
- * - Survey → Contact (one-to-many)
+ * - Survey → Contact (one-to-mfinal any)
  * - Survey → Client (optional, solo per OAuth API)
  *
  * Survey = Questionario/Sondaggio

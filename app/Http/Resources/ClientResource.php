@@ -26,7 +26,7 @@ final class ClientResource extends JsonResource
             'name' => $this->name,
             'owner' => $this->when(
                 $this->owner !== null,
-                fn () => new OwnerResource($this->owner)
+                fn (): \App\Http\Resources\OwnerResource => new OwnerResource($this->owner)
             ),
         ];
     }

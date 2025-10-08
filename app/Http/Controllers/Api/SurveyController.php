@@ -12,7 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
-class SurveyController extends Controller
+final class SurveyController extends Controller
 {
     public function __construct(
         private readonly CreateContactsForSurveyAction $createContacts,
@@ -95,7 +95,7 @@ class SurveyController extends Controller
             'customers' => $userCustomers->pluck('name'),  // Customers dello User
             'survey_customers' => $surveyCustomers->pluck('name'),  // Customers del Survey
             'contacts_created' => $contacts->count(),
-            'contacts' => $contacts->map(static fn ($contact) => [
+            'contacts' => $contacts->map(static fn ($contact): array => [
                 'id' => $contact->id,
                 'name' => $contact->name,
                 'email' => $contact->email,

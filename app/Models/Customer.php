@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * ARCHITETTURA MANY-TO-MANY:
  * - Customer ↔ User (pivot: customer_user con role)
- * - Customer ↔ Survey (pivot: customer_survey con metadata)
+ * - Customer ↔ Survey (pivot: customer_survey con metadatafinal )
  *
  * Customer = Azienda/Organizzazione/Cliente
  * - Un customer ha molti users (dipendenti, membri)
@@ -64,6 +64,9 @@ class Customer extends Model
      */
     public function contacts(): \Illuminate\Database\Eloquent\Builder
     {
-        return Contact::whereIn('survey_id', $this->surveys->pluck('id'));
+        /** @var \Illuminate\Support\Collection<int, int> $surveyIds */
+        $surveyIds = $this->surveys()->pluck('surveys.id');
+
+        return Contact::whereIn('survey_id', $surveyIds);
     }
 }

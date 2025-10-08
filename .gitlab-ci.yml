@@ -1,0 +1,105 @@
+stages:
+  - build
+  - test
+  - quality
+  - deploy
+
+variables:
+  MYSQL_ROOT_PASSWORD: secret
+  MYSQL_DATABASE: testing
+
+cache:
+  paths:
+    - vendor/
+    - node_modules/
+
+.php_template: &php_template
+  image: php:8.3-cli
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git libzip-dev unzip sqlite3 libsqlite3-dev
+    - curl -sS https://getcomposer.org/installer | php
+    - php composer.phar install --prefer-dist --no-interaction
+    - touch database/database.sqlite database/testing.sqlite
+
+build:
+  <<: *php_template
+  stage: build
+  script:
+    - php artisan migrate
+    - php artisan db:seed
+    - php artisan passport:keys
+  artifacts:
+    paths:
+      - vendor/
+      - database/
+      - storage/oauth-*.key
+    expire_in: 1 hour
+
+test:
+  <<: *php_template
+  stage: test
+  dependencies:
+    - build
+  script:
+    - composer test
+  coverage: '/^\s*Lines:\s*\d+.\d+\%/'
+
+phpstan:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer phpstan
+  allow_failure: false
+
+psalm:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer psalm
+  allow_failure: true
+
+phpmd:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer phpmd
+  allow_failure: false
+
+phpinsights:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer insights
+  allow_failure: true
+
+code-style:
+  <<: *php_template
+  stage: quality
+  script:
+    - ./vendor/bin/pint --test
+    - ./vendor/bin/ecs check
+  allow_failure: false
+
+architecture:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer deptrac
+    - composer phpcpd
+  allow_failure: true
+
+security:
+  <<: *php_template
+  stage: quality
+  script:
+    - composer audit
+  allow_failure: false
+
+deploy:production:
+  stage: deploy
+  script:
+    - echo "Deploy to production server"
+    # Aggiungi qui i comandi di deployment
+  only:
+    - main
+  when: manual

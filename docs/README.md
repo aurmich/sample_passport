@@ -121,7 +121,13 @@ Crea automaticamente:
 - Tutte le relazioni necessarie
 
 ```bash
-composer install && php artisan migrate:fresh --seed && php artisan passport:keys
+# Setup iniziale (SOLO prima volta)
+composer install
+php artisan migrate
+php artisan db:seed
+php artisan passport:keys
+
+# ⚠️ NOTA: Database è persistente, NON usare mai migrate:fresh dopo setup!
 ```
 
 ### 🔧 Setup Manuale (Avanzato)
@@ -199,9 +205,13 @@ composer qa            # @analyse+Rector+Deptrac+PHPCPD
 composer qa-full       # @qa+Coverage+Infection+Metrics
 ```
 
-**Test Status**: ✅ 85 tests passing, 5 skipped (100% success rate, 198 assertions)
+**Test Status**: ✅ 85 tests passing, 5 skipped (100% success rate, 201 assertions, 42.49s)
+
+**Testing Philosophy**: ⚡ Approccio Ibrido - DatabaseTransactions per Feature tests, NO per Unit tests (vedi [`docs/testing-philosophy.md`](./testing-philosophy.md))
 
 **Latest QA Report**: 📊 [`QA_REPORT_2025-10-08.md`](./QA_REPORT_2025-10-08.md) - **Grade: A+ (95.7%)**
+
+**Testing Implementation**: 📋 [`IMPLEMENTATION-COMPLETE.md`](./IMPLEMENTATION-COMPLETE.md) - **Status: Production Ready**
 
 **Note**:
 - Guida completa testing: `./TESTING.md`

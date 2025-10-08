@@ -57,9 +57,12 @@ php artisan key:generate
 touch database/database.sqlite
 touch database/testing.sqlite
 
-# 5. Setup completo (migrations + seeders + Passport)
-php artisan migrate:fresh --seed
-php artisan passport:keys
+# 5. Setup database (SOLO prima volta - database persistente!)
+php artisan migrate       # Crea tabelle
+php artisan db:seed      # Popola dati
+php artisan passport:keys # Genera chiavi OAuth
+
+# ⚠️ IMPORTANTE: Database è persistente, NON resettare mai dopo questo step!
 
 # 6. Avvia server
 php artisan serve
@@ -220,9 +223,15 @@ Risposta server:
 ### Reset Completo
 
 ```bash
-# Ricrea tutto da zero (database + seeder)
-php artisan migrate:fresh --seed
+# ⚠️ Database è persistente! NON usare migrate:fresh
+# Se davvero necessario resettare (ULTIMA risorsa):
+rm database/database.sqlite
+touch database/database.sqlite
+php artisan migrate
+php artisan db:seed
 php artisan passport:keys --force
+
+# Vedi docs/DATABASE-PERSISTENT-PHILOSOPHY.md per dettagli
 ```
 
 ### Verifica Dati Creati
@@ -303,11 +312,12 @@ Lo script `create_survey_contacts.php` utilizza il **Client OAuth di Mario** per
 
 **Fix**:
 ```bash
-# Rigenera tutto
-php artisan migrate:fresh --seed
+# ⚠️ NON usare migrate:fresh!
+# Rigenera SOLO keys se necessario
 php artisan passport:keys --force
 
-# Le nuove credenziali sono in extras/.oauth-credentials
+# Le credenziali sono SEMPRE in extras/.oauth-credentials
+# Database è persistente, dati già presenti
 cat extras/.oauth-credentials
 ```
 
@@ -404,7 +414,8 @@ exit
 - [ ] `composer install` completato senza errori
 - [ ] `.env` configurato con `APP_KEY` generata
 - [ ] Database SQLite creati (database.sqlite, testing.sqlite)
-- [ ] `php artisan migrate:fresh --seed` eseguito con successo
+- [ ] `php artisan migrate` eseguito con successo (SOLO prima volta)
+- [ ] `php artisan db:seed` eseguito con successo (SOLO prima volta)
 - [ ] `php artisan passport:keys` eseguito senza errori
 - [ ] File `extras/.oauth-credentials` creato e contiene credenziali
 - [ ] `php artisan serve` avvia il server su http://127.0.0.1:8000

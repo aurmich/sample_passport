@@ -9,7 +9,7 @@ use Illuminate\Foundation\Auth\Access\Authorizable;
 use Laravel\Passport\Client as BaseClient;
 use Spatie\Permission\Traits\HasRoles;
 
-class Client extends BaseClient implements AuthorizableContract
+final class Client extends BaseClient implements AuthorizableContract
 {
     use Authorizable;
     use HasRoles;
@@ -21,30 +21,16 @@ class Client extends BaseClient implements AuthorizableContract
      * Determine if the entity has a given ability.
      *
      * @param  iterable<string>|string  $ability
-     * @param  array<mixed>  $arguments
+     * @param  mixed  $arguments
      */
     #[\Override]
     public function can($ability, $arguments = []): bool
     {
         if (is_iterable($ability)) {
-            foreach ($ability as $perm) {
-                try {
-                    if ($this->hasPermissionTo($perm)) {
-                        return true;
-                    }
-                } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
-                    continue;
-                }
-            }
-
-            return false;
+            return $this->hasAnyPermission($ability);
         }
 
-        try {
-            return $this->hasPermissionTo($ability);
-        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
-            return false;
-        }
+        return $this->checkPermission($ability);
     }
 
     /**
@@ -84,5 +70,33 @@ class Client extends BaseClient implements AuthorizableContract
         }
 
         return false;
+    }
+
+    /**
+     * Check if client has any of the given permissions.
+     *
+     * @param  iterable<string>  $permissions
+     */
+    private function hasAnyPermission(iterable $permissions): bool
+    {
+        foreach ($permissions as $perm) {
+            if ($this->checkPermission($perm)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if client has a single permission.
+     */
+    private function checkPermission(string $permission): bool
+    {
+        try {
+            return $this->hasPermissionTo($permission);
+        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist) {
+            return false;
+        }
     }
 }

@@ -7,7 +7,13 @@ use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Survey;
 use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Passport\Passport;
+
+// Use DatabaseTransactions for this test suite:
+// Each test creates many temporary entities (User, Client, Customer, Survey, Contacts)
+// Transactions provide isolation without the overhead of RefreshDatabase
+uses(DatabaseTransactions::class);
 
 beforeEach(function (): void {
     $this->artisan('passport:keys', ['--force' => true]);
@@ -26,8 +32,11 @@ test('authenticated client can create contacts for own survey via customer', fun
         'revoked' => false,
     ]);
 
-    // Customer
-    $customer = Customer::create(['name' => 'ACME Inc', 'code' => 'ACME']);
+    // Customer (use Faker for unique code)
+    $customer = Customer::create([
+        'name' => 'ACME Inc',
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
 
     // User appartiene a Customer
     $customer->users()->attach($user, ['role' => 'admin']);
@@ -82,12 +91,18 @@ test('user cannot create contacts if no common customer', function (): void {
         'grant_types' => ['client_credentials'],
         'revoked' => false,
     ]);
-    $customerA = Customer::create(['name' => 'Customer A']);
+    $customerA = Customer::create([
+        'name' => 'Customer A',
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customerA->users()->attach($user1, ['role' => 'admin']);
 
     // User2 → Customer B → Survey Y
     $user2 = User::factory()->create();
-    $customerB = Customer::create(['name' => 'Customer B']);
+    $customerB = Customer::create([
+        'name' => 'Customer B',
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customerB->users()->attach($user2, ['role' => 'admin']);
 
     $survey = Survey::create(['name' => 'Survey Y', 'status' => 'active']);
@@ -171,7 +186,10 @@ test('validation fails with invalid survey_id', function (): void {
 
 test('validation fails with empty contacts array', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'Test Customer']);
+    $customer = Customer::create([
+        'name' => fake()->company(),
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customer->users()->attach($user);
 
     $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
@@ -198,7 +216,10 @@ test('validation fails with empty contacts array', function (): void {
 
 test('validation fails with missing contact name', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'Test Customer']);
+    $customer = Customer::create([
+        'name' => fake()->company(),
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customer->users()->attach($user);
 
     $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
@@ -227,7 +248,10 @@ test('validation fails with missing contact name', function (): void {
 
 test('validation fails with invalid email', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'Test Customer']);
+    $customer = Customer::create([
+        'name' => fake()->company(),
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customer->users()->attach($user);
 
     $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
@@ -256,7 +280,10 @@ test('validation fails with invalid email', function (): void {
 
 test('can create contacts with optional fields', function (): void {
     $user = User::factory()->create();
-    $customer = Customer::create(['name' => 'Test Customer']);
+    $customer = Customer::create([
+        'name' => fake()->company(),
+        'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}'),
+    ]);
     $customer->users()->attach($user, ['role' => 'admin']);
 
     $survey = Survey::create(['name' => 'Test', 'status' => 'active']);
@@ -286,10 +313,15 @@ test('can create contacts with optional fields', function (): void {
 
     $response->assertStatus(201);
 
-    $contact = Contact::where('email', 'test@test.it')->first();
+    // Use response data to get the correct contact ID
+    $responseData = $response->json();
+    $contactId = $responseData['contacts'][0]['id'];
+    $contact = Contact::find($contactId);
+
     expect($contact)
+        ->not->toBeNull()
         ->phone->toBe('+39 123 456 7890')
-        ->data->toBe(['custom' => 'field', 'age' => 30]);
+        ->and($contact->data)->toBe(['custom' => 'field', 'age' => 30]);
 });
 
 test('survey not found returns 404', function (): void {

@@ -7,19 +7,25 @@ use App\Models\Contact;
 use App\Models\Survey;
 
 test('action creates contacts for survey', function (): void {
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
+
+    $name1 = fake()->name();
+    $email1 = fake()->unique()->safeEmail();
+    $phone1 = fake()->phoneNumber();
+    $name2 = fake()->name();
+    $email2 = fake()->unique()->safeEmail();
 
     $contactsData = [
         [
-            'name' => 'Mario Rossi',
-            'email' => 'mario@test.it',
-            'phone' => '+39 123 456 7890',
-            'data' => ['age' => 35],
+            'name' => $name1,
+            'email' => $email1,
+            'phone' => $phone1,
+            'data' => ['age' => fake()->numberBetween(20, 60)],
         ],
         [
-            'name' => 'Luigi Verdi',
-            'email' => 'luigi@test.it',
-            'data' => ['age' => 28],
+            'name' => $name2,
+            'email' => $email2,
+            'data' => ['age' => fake()->numberBetween(20, 60)],
         ],
     ];
 
@@ -29,40 +35,48 @@ test('action creates contacts for survey', function (): void {
     expect($contacts)->toHaveCount(2);
     expect($contacts->first())->toBeInstanceOf(Contact::class)
         ->survey_id->toBe($survey->id)
-        ->name->toBe('Mario Rossi')
-        ->email->toBe('mario@test.it')
-        ->phone->toBe('+39 123 456 7890');
+        ->name->toBe($name1)
+        ->email->toBe($email1)
+        ->phone->toBe($phone1);
 
     expect($contacts->last())
-        ->name->toBe('Luigi Verdi')
-        ->email->toBe('luigi@test.it')
+        ->name->toBe($name2)
+        ->email->toBe($email2)
         ->phone->toBeNull();
 });
 
 test('action persists contacts to database', function (): void {
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
+
+    $name = fake()->name();
+    $email = fake()->unique()->safeEmail();
 
     $contactsData = [
-        ['name' => 'Test User', 'email' => 'test@test.it'],
+        ['name' => $name, 'email' => $email],
     ];
 
     $action = new CreateContactsForSurveyAction;
-    $action->execute($survey, $contactsData);
+    $contacts = $action->execute($survey, $contactsData);
 
+    // Query the database to verify persistence
     expect(Contact::where('survey_id', $survey->id)->count())->toBe(1);
-    expect(Contact::where('email', 'test@test.it')->first())
+
+    // Use the returned contact ID to avoid email collision
+    $contact = Contact::find($contacts->first()->id);
+    expect($contact)
         ->toBeInstanceOf(Contact::class)
-        ->name->toBe('Test User');
+        ->name->toBe($name)
+        ->email->toBe($email);
 });
 
 test('action handles multiple contacts correctly', function (): void {
-    $survey = Survey::create(['name' => 'Test Survey', 'status' => 'active']);
+    $survey = Survey::create(['name' => fake()->sentence(), 'status' => 'active']);
 
     $contactsData = [];
     for ($i = 1; $i <= 10; $i++) {
         $contactsData[] = [
-            'name' => "Contact {$i}",
-            'email' => "contact{$i}@test.it",
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
         ];
     }
 

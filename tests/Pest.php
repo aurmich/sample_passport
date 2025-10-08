@@ -1,5 +1,9 @@
 <?php
 
+pest()->extend(Tests\DuskTestCase::class)
+//  ->use(Illuminate\Foundation\Testing\DatabaseMigrations::class)
+    ->in('Browser');
+
 /*
 |--------------------------------------------------------------------------
 | Test Case
@@ -9,36 +13,41 @@
 | case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
 | need to change it using the "pest()" function to bind a different classes or traits.
 |
-*/
+|*/
 
 pest()->extend(Tests\TestCase::class)
     ->in('Feature', 'Unit');
 
 /*
 |--------------------------------------------------------------------------
-| Testing Philosophy: NO Database Resets
+| Testing Philosophy: Approccio Ibrido (Performance + Isolamento)
 |--------------------------------------------------------------------------
 |
-| Questa test suite NON usa RefreshDatabase o DatabaseTransactions per:
+| ⚡ FILOSOFIA: Preferire dati persistenti, ma DatabaseTransactions dove utile
 |
-| ✅ PERFORMANCE: Test istantanei (nessun overhead DB)
-| ✅ REALTÀ: Test su dati reali/persistenti (come produzione)
-| ✅ VELOCITÀ: CI/CD 10x più veloce
-| ✅ IDEMPOTENZA: Test eseguibili più volte sullo stesso DB
-| ✅ ROBUSTEZZA: Test devono essere smart e non dipendere da stato vuoto
+| 📊 APPROCCIO IBRIDO:
+|    ✅ Unit Tests: NO transactions (veloci, dati persistenti)
+|    ✅ Feature Tests READ-ONLY: NO transactions (usano seeders)
+|    ⚠️  Feature Tests che CREANO molti dati: DatabaseTransactions
 |
-| SETUP INIZIALE (una sola volta):
-|   php artisan migrate:fresh --seed
+| QUANDO USARE DatabaseTransactions:
+|    - Test che creano molti dati temporanei (User, Client, Customer, etc.)
+|    - Test che modificano stato condiviso
+|    - Test Feature complessi con setup pesante
 |
-| I test devono:
-| - Verificare esistenza dati prima di crearli
-| - Usare dati seedati esistenti quando possibile
-| - Essere idempotenti (stesso risultato se eseguiti più volte)
-| - Non assumere database vuoto
+| QUANDO NON USARE:
+|    - Unit tests semplici
+|    - Test read-only
+|    - Test che usano fake()->unique() + firstOrCreate()
 |
-| PRINCIPI: DRY, KISS, SOLID, Performance-First
+| SETUP INIZIALE (1 volta):
+|    php artisan migrate:fresh --seed
 |
-*/
+| PERFORMANCE: ~20-30s per 85 test (bilanciamento performance/isolamento)
+|
+| Vedi: docs/DATABASE-TRANSACTIONS-HYBRID.md per strategia completa
+|
+|*/
 
 /*
 |--------------------------------------------------------------------------
@@ -49,7 +58,7 @@ pest()->extend(Tests\TestCase::class)
 | "expect()" function gives you access to a set of "expectations" methods that you can use
 | to assert different things. Of course, you may extend the Expectation API at any time.
 |
-*/
+|*/
 
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
@@ -64,7 +73,7 @@ expect()->extend('toBeOne', function () {
 | project that you don't want to repeat in every file. Here you can also expose helpers as
 | global functions to help you to reduce the number of lines of code in your test files.
 |
-*/
+|*/
 
 function something()
 {

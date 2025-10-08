@@ -376,7 +376,7 @@ const BASE_URL = 'https://api.production.com';  // PHP
 
 **Fix**: Ottieni credenziali corrette dal seeder:
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 cat extras/.oauth-credentials  # Per riferimento
 ```
 

@@ -14,24 +14,33 @@
         "spatie/laravel-queueable-action": "^2.16"
     },
     "require-dev": {
+        "barryvdh/laravel-debugbar": "^3.16",
         "fakerphp/faker": "^1.23",
         "infection/infection": "^0.31.4",
         "larastan/larastan": "^3.7",
+        "laravel/dusk": "^8.3",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.24",
         "laravel/sail": "^1.41",
+        "laravel/telescope": "^5.14",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "nunomaduro/phpinsights": "^2.13",
         "pestphp/pest": "*",
+        "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpmd/phpmd": "^2.15",
         "phpmetrics/phpmetrics": "^2.9",
+        "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
         "phpunit/phpunit": "^11.5.3",
         "psalm/plugin-laravel": "^3.0",
         "qossmic/deptrac": "^2.0",
         "rector/rector": "^2.2",
+        "roave/security-advisories": "dev-latest",
         "sebastian/phpcpd": "^2.0",
+        "symplify/easy-coding-standard": "^12.6",
         "vimeo/psalm": "^6.13"
     },
     "autoload": {
@@ -100,6 +109,22 @@
         "phpmetrics": [
             "./vendor/bin/phpmetrics --report-html=build/metrics app"
         ],
+        "parallel-lint": [
+            "./vendor/bin/parallel-lint app tests routes config database"
+        ],
+        "ecs": [
+            "./vendor/bin/ecs check"
+        ],
+        "ecs-fix": [
+            "./vendor/bin/ecs check --fix"
+        ],
+        "security-check": [
+            "@php -r \"echo 'Checking security...\\n';\"",
+            "composer audit"
+        ],
+        "dusk": [
+            "php artisan dusk"
+        ],
         "coverage": [
             "@php artisan test --coverage-html=build/coverage --min=100"
         ],
@@ -144,7 +169,8 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
-            "infection/extension-installer": true
+            "infection/extension-installer": true,
+            "phpstan/extension-installer": true
         }
     },
     "minimum-stability": "stable",

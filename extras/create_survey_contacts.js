@@ -12,22 +12,18 @@
  * 2. Esegui: node create_survey_contacts.js
  *
  * REQUIREMENTS: Node.js 18+ (fetch nativo)
- * PRINCIPLES: DRY, KISS, SOLID, Robust Error Handling
  * ===============================================================================
  */
 
 // ===== CONFIGURAZIONE =====
 // ⚠️ SOSTITUISCI CON LE TUE CREDENZIALI OAUTH2
-const CONFIG = {
-    CLIENT_ID: '0199c4b4-1c58-71ee-bdcd-a722cd52f45c',
-    CLIENT_SECRET: 'bADz2nOndPukIKeKEHzfXLC3hx140yyPrjC0lRYd',
-    BASE_URL: 'http://127.0.0.1:8000',
-    SURVEY_ID: 1,
-};
+const CLIENT_ID = '0199c4d4-579c-71d1-8b77-68002a29db25';
+const CLIENT_SECRET = 'mYuIcOjLayrmxeH0G4DtNjLd5PhDtHUDdgEEbSE8';
+const BASE_URL = 'http://127.0.0.1:8000';
+const SURVEY_ID = 1;
 
 // ===== DATI DEL SURVEY =====
 const CONTACTS = [
-    {
         name: 'Mario Rossi',
         email: 'mario.rossi@example.com',
         phone: '+39 123 456 7890',

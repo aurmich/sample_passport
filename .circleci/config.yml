@@ -1,0 +1,58 @@
+version: 2.1
+
+orbs:
+  php: circleci/php@2.1
+
+jobs:
+  build-and-test:
+    docker:
+      - image: cimg/php:8.3-node
+    steps:
+      - checkout
+      
+      - run:
+          name: Install Composer Dependencies
+          command: composer install --no-interaction --prefer-dist
+      
+      - run:
+          name: Setup Database
+          command: |
+            touch database/database.sqlite
+            touch database/testing.sqlite
+            php artisan migrate
+            php artisan db:seed
+            php artisan passport:keys
+      
+      - run:
+          name: Run Tests
+          command: composer test
+      
+      - run:
+          name: Security Audit
+          command: composer audit
+
+  code-quality:
+    docker:
+      - image: cimg/php:8.3
+    steps:
+      - checkout
+      - run: composer install --no-interaction
+      - run:
+          name: PHPStan
+          command: composer phpstan
+      - run:
+          name: Psalm
+          command: composer psalm
+      - run:
+          name: PHPMD
+          command: composer phpmd
+      - run:
+          name: Laravel Pint
+          command: ./vendor/bin/pint --test
+
+workflows:
+  version: 2
+  build-test-quality:
+    jobs:
+      - build-and-test
+      - code-quality

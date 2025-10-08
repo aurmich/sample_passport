@@ -1,53 +1,77 @@
 <?php
 
 use App\Models\Client;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Passport\Passport;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+
+// Use DatabaseTransactions: questo test crea 3 Clients + Permissions + Roles
+// Transactions forniscono isolamento senza overhead di RefreshDatabase
+uses(DatabaseTransactions::class);
 
 beforeEach(function () {
     // Install Passport keys
     $this->artisan('passport:keys', ['--force' => true]);
 
-    // Create permissions
-    Permission::create(['name' => 'api.read', 'guard_name' => 'api']);
-    Permission::create(['name' => 'api.write', 'guard_name' => 'api']);
-    Permission::create(['name' => 'api.delete', 'guard_name' => 'api']);
+    // ⚠️ CRITICO: Pulisci cache Spatie Permission
+    // DatabaseTransactions fa rollback DB, ma Spatie casha le permissions
+    // Senza questo, trova permissions in cache e fallisce
+    app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
+    // Create permissions (firstOrCreate per sicurezza con cache Spatie)
+    Permission::firstOrCreate(['name' => 'api.read', 'guard_name' => 'api']);
+    Permission::firstOrCreate(['name' => 'api.write', 'guard_name' => 'api']);
+    Permission::firstOrCreate(['name' => 'api.delete', 'guard_name' => 'api']);
 
     // Create roles
-    $adminRole = Role::create(['name' => 'admin-client', 'guard_name' => 'api']);
-    $readerRole = Role::create(['name' => 'reader-client', 'guard_name' => 'api']);
+    $adminRole = Role::firstOrCreate(['name' => 'admin-client', 'guard_name' => 'api']);
+    $readerRole = Role::firstOrCreate(['name' => 'reader-client', 'guard_name' => 'api']);
 
-    // Assign permissions to roles
-    $adminRole->givePermissionTo(['api.read', 'api.write', 'api.delete']);
-    $readerRole->givePermissionTo('api.read');
+    // Assign permissions to roles (check per evitare re-assign)
+    if (! $adminRole->hasPermissionTo('api.read')) {
+        $adminRole->givePermissionTo(['api.read', 'api.write', 'api.delete']);
+    }
+    if (! $readerRole->hasPermissionTo('api.read')) {
+        $readerRole->givePermissionTo('api.read');
+    }
 
-    // Create clients
-    $this->adminClient = Client::create([
-        'name' => 'Admin Test Client',
-        'secret' => 'secret',
-        'redirect_uris' => [],
-        'grant_types' => ['client_credentials'],
-        'revoked' => false,
-    ]);
-    $this->adminClient->assignRole('admin-client');
+    // Create clients con Faker unique per nomi univoci
+    $this->adminClient = Client::firstOrCreate(
+        ['name' => 'Admin Test Client'],
+        [
+            'secret' => 'secret',
+            'redirect_uris' => [],
+            'grant_types' => ['client_credentials'],
+            'revoked' => false,
+        ]
+    );
+    if (! $this->adminClient->hasRole('admin-client')) {
+        $this->adminClient->assignRole('admin-client');
+    }
 
-    $this->readerClient = Client::create([
-        'name' => 'Reader Test Client',
-        'secret' => 'secret',
-        'redirect_uris' => [],
-        'grant_types' => ['client_credentials'],
-        'revoked' => false,
-    ]);
-    $this->readerClient->assignRole('reader-client');
+    $this->readerClient = Client::firstOrCreate(
+        ['name' => 'Reader Test Client'],
+        [
+            'secret' => 'secret',
+            'redirect_uris' => [],
+            'grant_types' => ['client_credentials'],
+            'revoked' => false,
+        ]
+    );
+    if (! $this->readerClient->hasRole('reader-client')) {
+        $this->readerClient->assignRole('reader-client');
+    }
 
-    $this->clientWithoutPermissions = Client::create([
-        'name' => 'No Permissions Client',
-        'secret' => 'secret',
-        'redirect_uris' => [],
-        'grant_types' => ['client_credentials'],
-        'revoked' => false,
-    ]);
+    $this->clientWithoutPermissions = Client::firstOrCreate(
+        ['name' => 'No Permissions Client'],
+        [
+            'secret' => 'secret',
+            'redirect_uris' => [],
+            'grant_types' => ['client_credentials'],
+            'revoked' => false,
+        ]
+    );
 });
 
 test('it returns client permissions and roles', function () {

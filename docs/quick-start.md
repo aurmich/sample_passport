@@ -447,9 +447,9 @@ php artisan tinker                     # Console interattiva
 php artisan route:list                 # Lista route
 
 # Database
-php artisan migrate                    # Esegui migrations
-php artisan migrate:fresh              # Reset database
-php artisan db:seed                    # Esegui seeders
+php artisan migrate                    # Esegui migrations (SOLO prima volta)
+php artisan db:seed                    # Esegui seeders (SOLO prima volta)
+# ⚠️ Database è persistente, MAI usare migrate:fresh!
 
 # Passport
 php artisan passport:install           # Setup Passport completo

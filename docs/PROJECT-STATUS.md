@@ -249,7 +249,7 @@ extras/
 ```bash
 # Setup iniziale (prima volta)
 composer install
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 php artisan passport:keys
 
 # Development server

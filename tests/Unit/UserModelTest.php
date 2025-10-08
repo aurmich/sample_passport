@@ -4,14 +4,16 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 test('it can create a user', function () {
-    $user = User::factory()->create([
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-    ]);
+    $userData = [
+        'name' => fake()->name(),
+        'email' => fake()->unique()->safeEmail(),
+    ];
+
+    $user = User::factory()->create($userData);
 
     expect($user)->toBeInstanceOf(User::class)
-        ->and($user->name)->toBe('Test User')
-        ->and($user->email)->toBe('test@example.com');
+        ->and($user->name)->toBe($userData['name'])
+        ->and($user->email)->toBe($userData['email']);
 });
 
 test('it hashes password automatically', function () {

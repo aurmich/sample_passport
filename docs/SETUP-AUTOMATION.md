@@ -95,7 +95,7 @@ touch database/database.sqlite
 touch database/testing.sqlite
 
 # 5. Auto-setup
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 php artisan passport:keys
 
 # 6. Test
@@ -129,7 +129,7 @@ php extras/create_survey_contacts.php  # Legge credenziali automaticamente
 ### Test Eseguito
 
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 # ✅ 4 Users creati
 # ✅ 3 Customers creati
 # ✅ 2 Client OAuth creati
@@ -231,7 +231,7 @@ cp database/database.sqlite database/database.backup.sqlite
 
 # Aggiorna con nuovo setup
 git pull
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 
 # Le tue credenziali OAuth sono ora in:
 cat extras/.oauth-credentials

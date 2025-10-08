@@ -17,22 +17,23 @@ PRINCIPLES: DRY, KISS, SOLID, Robust Error Handling
 """
 
 import sys
-import json
 from typing import Dict, Any, Optional
 import requests
 
 # ===== CONFIGURAZIONE =====
 # ⚠️ SOSTITUISCI CON LE TUE CREDENZIALI OAUTH2
+CLIENT_ID = "0199c4d4-579c-71d1-8b77-68002a29db25"
+CLIENT_SECRET = "mYuIcOjLayrmxeH0G4DtNjLd5PhDtHUDdgEEbSE8"
+BASE_URL = "http://127.0.0.1:8000"
 CONFIG = {
-    'CLIENT_ID': '0199c4b4-1c58-71ee-bdcd-a722cd52f45c',
-    'CLIENT_SECRET': 'bADz2nOndPukIKeKEHzfXLC3hx140yyPrjC0lRYd',
-    'BASE_URL': 'http://127.0.0.1:8000',
+    'CLIENT_ID': CLIENT_ID,
+    'CLIENT_SECRET': CLIENT_SECRET,
+    'BASE_URL': BASE_URL,
     'SURVEY_ID': 1,
 }
 
 # ===== DATI DEL SURVEY =====
 CONTACTS = [
-    {
         'name': 'Mario Rossi',
         'email': 'mario.rossi@example.com',
         'phone': '+39 123 456 7890',

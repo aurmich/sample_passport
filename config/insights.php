@@ -81,7 +81,7 @@ return [
 
     'add' => [
         Classes::class => [
-            ForbiddenFinalClasses::class,
+            // Intentionally empty - using final classes is a best practice
         ],
     ],
 
@@ -90,6 +90,7 @@ return [
         DeclareStrictTypesSniff::class,
         DisallowMixedTypeHintSniff::class,
         ForbiddenDefineFunctions::class,
+        ForbiddenFinalClasses::class,
         ForbiddenNormalClasses::class,
         ForbiddenTraits::class,
         ParameterTypeHintSniff::class,

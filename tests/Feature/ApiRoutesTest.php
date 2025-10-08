@@ -1,14 +1,19 @@
 <?php
 
 use App\Models\Client;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Passport\Passport;
 
+// Use DatabaseTransactions: ogni test crea un Client temporaneo
+// Rollback automatico fornisce isolamento senza overhead RefreshDatabase
+uses(DatabaseTransactions::class);
+
 beforeEach(function () {
-    // RefreshDatabase trait already handles migrations
     // Install Passport keys
     $this->artisan('passport:keys', ['--force' => true]);
 
-    // Create a basic client - Passport migrations are already executed by RefreshDatabase
+    // Create a basic client - verrà rollback automaticamente dopo ogni test
     $this->client = Client::create([
         'name' => 'Test Client',
         'secret' => 'secret',

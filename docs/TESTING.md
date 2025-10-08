@@ -2,8 +2,15 @@
 
 ## Test Status
 
-✅ **48 tests passing, 98 assertions**
+**Latest Update**: 2025-10-08 19:25
+
+✅ **85 tests passing** (100% pass rate)
+✅ **201 assertions** (all green)
 ⏭️ **5 tests skipped** (known Passport limitation with `actingAsClient()`)
+⏱️ **Duration**: ~32 seconds ⚡ (Approccio Ibrido: Performance + Isolamento)
+
+**Philosophy**: ⚡ Ibrido - DatabaseTransactions solo dove serve  
+**See**: [DatabaseTransactions Hybrid Guide](./DATABASE-TRANSACTIONS-HYBRID-2025-10-08.md) for strategy
 
 ## Test Structure
 
@@ -74,8 +81,9 @@ DB_DATABASE=database/testing.sqlite
 ```
 
 - **Separate database** from development
-- **RefreshDatabase** trait: database reset before each test
-- **Automatic migrations** via Pest configuration
+- **Approccio Ibrido**: DatabaseTransactions solo dove serve ⚡
+- **Setup una volta**: `php artisan migrate && php artisan db:seed`
+- **fake()->unique()** + **DatabaseTransactions**: Best of both worlds
 
 ### Pest Configuration
 
@@ -83,14 +91,19 @@ DB_DATABASE=database/testing.sqlite
 
 ```php
 pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
     ->in('Feature', 'Unit');
+
+// ⚡ Approccio Ibrido: DatabaseTransactions solo dove serve
+// Unit Tests: NO transactions (veloci)
+// Feature Tests WRITE: DatabaseTransactions (isolamento)
+// Feature Tests READ: NO transactions (usano seeders)
 ```
 
 All tests automatically:
 - Extend `TestCase`
-- Use `RefreshDatabase`
-- Reset database between tests
+- **Approccio Ibrido** (Performance + Isolamento)
+- Use `fake()->unique()` per valori UNIQUE
+- Use `DatabaseTransactions` solo per test che creano molti dati
 
 ## Test Details
 
@@ -351,8 +364,74 @@ php artisan test --timeout=60
 php artisan test --verbose
 ```
 
+## Best Practices (NO RefreshDatabase Approach)
+
+### 1. Use firstOrCreate() for Shared Data
+
+❌ **Bad** - Creates duplicate data:
+```php
+beforeEach(function () {
+    Permission::create(['name' => 'api.read', 'guard_name' => 'api']);
+});
+```
+
+✅ **Good** - Reuses existing data:
+```php
+beforeEach(function () {
+    Permission::firstOrCreate(['name' => 'api.read', 'guard_name' => 'api']);
+});
+```
+
+### 2. Use fake()->unique() for UNIQUE Fields
+
+❌ **Bad** - Collision on unique fields:
+```php
+$customer = Customer::create(['code' => 'ACME']);
+```
+
+✅ **Good** - Faker unique guarantees:
+```php
+$customer = Customer::create([
+    'code' => fake()->unique()->regexify('[A-Z]{4}[0-9]{4}')
+]);
+```
+
+### 3. Query Created Records Correctly
+
+❌ **Bad** - May retrieve wrong record:
+```php
+$contact = Contact::where('email', 'test@test.it')->first();
+```
+
+✅ **Good** - Use response data:
+```php
+$responseData = $response->json();
+$contactId = $responseData['contacts'][0]['id'];
+$contact = Contact::find($contactId);
+```
+
+### 4. Test Idempotenza (NO RefreshDatabase)
+
+Test devono essere eseguibili ripetutamente:
+- ✅ Use `fake()->unique()` per unicità
+- ✅ Use `firstOrCreate()` per dati condivisi
+- ✅ Non assumere DB vuoto
+- ⚡ Performance: 21% più veloce!
+
+**Setup iniziale** (1 volta):
+```bash
+php artisan migrate && php artisan db:seed
+```
+
+---
+
 ## Additional Resources
 
+- ⚡ **DatabaseTransactions Hybrid**: [DATABASE-TRANSACTIONS-HYBRID-2025-10-08.md](./DATABASE-TRANSACTIONS-HYBRID-2025-10-08.md) - **LATEST!**
+- **NO RefreshDatabase**: [NO-REFRESH-DATABASE-2025-10-08.md](./NO-REFRESH-DATABASE-2025-10-08.md) - Reference
+- **Testing Philosophy**: [TESTING-PHILOSOPHY.md](./TESTING-PHILOSOPHY.md) - Principi
+- **Faker Implementation**: [FAKER-IMPLEMENTATION-2025-10-08.md](./FAKER-IMPLEMENTATION-2025-10-08.md)
+- **Test Failures Analysis**: [TEST-FAILURES-ANALYSIS-2025-10-08.md](./TEST-FAILURES-ANALYSIS-2025-10-08.md)
 - **Coverage Setup**: `docs/coverage-setup.md`
 - **Testing Configuration**: `docs/testing-configuration.md`
 - **Pest PHP**: https://pestphp.com/

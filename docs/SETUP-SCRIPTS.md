@@ -170,7 +170,7 @@ composer install --no-interaction --prefer-dist
 **Azione:**
 1. Crea `database/database.sqlite` (se non esiste)
 2. Crea `database/testing.sqlite` (se non esiste)
-3. Esegue `php artisan migrate:fresh --seed --force`
+3. Esegue `php artisan migrate && php artisan db:seed --force`
 
 **⚠️ ATTENZIONE:** Cancella tutti i dati esistenti!
 

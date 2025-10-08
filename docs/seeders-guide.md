@@ -18,7 +18,7 @@
 
 ```bash
 # Ricrea database e esegui tutti i seeder
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 ```
 
 **Output:**
@@ -244,7 +244,7 @@ $hasAccess = $userCustomers->intersect($surveyCustomers)->isNotEmpty();
 
 ```bash
 # 1. Fresh database con seeder
-php artisan migrate:fresh --seed
+php artisan migrate && php artisan db:seed
 
 # 2. Esegui test
 php artisan test
@@ -420,4 +420,4 @@ php artisan tinker
 
 ---
 
-*Seeders documentati - Esegui `php artisan migrate:fresh --seed` per iniziare*
+*Seeders documentati - Esegui `php artisan migrate && php artisan db:seed` per iniziare*

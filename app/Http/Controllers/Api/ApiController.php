@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-class ApiController extends Controller
+final class ApiController extends Controller
 {
     // ===== CLIENT ENDPOINTS =====
 

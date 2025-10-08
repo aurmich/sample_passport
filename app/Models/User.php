@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
-class User extends Authenticatable
+final class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -66,8 +68,10 @@ class User extends Authenticatable
      */
     public function surveys(): Collection
     {
-        return Survey::whereHas('customers', function ($query): void {
-            $query->whereIn('customers.id', $this->customers->pluck('id'));
+        return Survey::whereHas('customers', function (\Illuminate\Database\Eloquent\Builder $query): void {
+            /** @var \Illuminate\Support\Collection<int, int> $customerIds */
+            $customerIds = $this->customers()->pluck('customers.id');
+            $query->whereIn('customers.id', $customerIds);
         })->get();
     }
 

@@ -56,7 +56,7 @@ class ClientOAuthSeeder extends Seeder
                 [$luigiClient->name, $luigi->name],
             ]
         );
-        
+
         $this->command->info('');
         $this->command->warn('💡 Per usare lo script extras/:');
         $this->command->info("   Client ID: {$marioClient->id}");
@@ -70,6 +70,6 @@ class ClientOAuthSeeder extends Seeder
         $credentialsContent .= "CLIENT_SECRET={$marioSecret}\n";
         $credentialsContent .= "BASE_URL=http://127.0.0.1:8000\n";
         file_put_contents($credentialsFile, $credentialsContent);
-        $this->command->info("   📝 Credenziali salvate in: extras/.oauth-credentials");
+        $this->command->info('   📝 Credenziali salvate in: extras/.oauth-credentials');
     }
 }
