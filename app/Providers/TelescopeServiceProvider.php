@@ -57,10 +57,12 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewTelescope', function ($user) {
-            return in_array($user->email, [
-                //
-            ], true);
+        Gate::define('viewTelescope', function (\App\Models\User $user): bool {
+            $allowedEmails = [
+                // Add allowed emails here
+            ];
+
+            return in_array($user->email, $allowedEmails, true);
         });
     }
 }

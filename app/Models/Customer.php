@@ -39,6 +39,8 @@ class Customer extends Model
 
     /**
      * Customer belongs to many Users (many-to-many).
+     *
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {
@@ -49,6 +51,8 @@ class Customer extends Model
 
     /**
      * Customer belongs to many Surveys (many-to-many).
+     *
+     * @return BelongsToMany<Survey, $this>
      */
     public function surveys(): BelongsToMany
     {
@@ -64,8 +68,7 @@ class Customer extends Model
      */
     public function contacts(): \Illuminate\Database\Eloquent\Builder
     {
-        /** @var \Illuminate\Support\Collection<int, int> $surveyIds */
-        $surveyIds = $this->surveys()->pluck('surveys.id');
+        $surveyIds = $this->surveys->pluck('id')->toArray();
 
         return Contact::whereIn('survey_id', $surveyIds);
     }

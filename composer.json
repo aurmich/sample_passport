@@ -10,6 +10,7 @@
         "laravel/framework": "^12.0",
         "laravel/passport": "^13.2",
         "laravel/tinker": "^2.10.1",
+        "phpstan/extension-installer": "^1.4",
         "spatie/laravel-permission": "^6.21",
         "spatie/laravel-queueable-action": "^2.16"
     },
@@ -17,7 +18,7 @@
         "barryvdh/laravel-debugbar": "^3.16",
         "fakerphp/faker": "^1.23",
         "infection/infection": "^0.31.4",
-        "larastan/larastan": "^3.7",
+        "larastan/larastan": "^3.0",
         "laravel/dusk": "^8.3",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.24",
@@ -30,7 +31,6 @@
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpmd/phpmd": "^2.15",
         "phpmetrics/phpmetrics": "^2.9",
-        "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
@@ -170,7 +170,7 @@
             "php-http/discovery": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "infection/extension-installer": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": false
         }
     },
     "minimum-stability": "stable",

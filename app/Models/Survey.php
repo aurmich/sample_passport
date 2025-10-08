@@ -40,6 +40,8 @@ class Survey extends Model
      * Survey belongs to many Customers (many-to-many).
      *
      * Pivot fields: assigned_at, completed_at, status, timestamps
+     *
+     * @return BelongsToMany<Customer, $this>
      */
     public function customers(): BelongsToMany
     {
@@ -50,6 +52,8 @@ class Survey extends Model
 
     /**
      * Survey has many Contacts.
+     *
+     * @return HasMany<Contact, $this>
      */
     public function contacts(): HasMany
     {
@@ -61,6 +65,8 @@ class Survey extends Model
      *
      * NOTA: client_id è opzionale - solo per autenticazione OAuth API
      * Survey può esistere senza Client OAuth
+     *
+     * @return BelongsTo<Client, $this>
      */
     public function client(): BelongsTo
     {

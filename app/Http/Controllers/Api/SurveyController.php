@@ -57,7 +57,13 @@ final class SurveyController extends Controller
      */
     private function authenticateClient(): \App\Models\Client|JsonResponse
     {
-        $client = Auth::guard('api')->client();
+        $guard = Auth::guard('api');
+        
+        if (! $guard instanceof \Laravel\Passport\Guards\TokenGuard) {
+            return response()->json(['error' => 'Guard non supportato'], 500);
+        }
+        
+        $client = $guard->client();
 
         if ($client === null) {
             return response()->json(['error' => 'Client non autenticato'], 401);

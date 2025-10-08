@@ -34,6 +34,7 @@ const CONTACTS = [
     {
         name: 'Mario Rossi',
         email: 'mario.rossi@example.com',
+        phone: '+39 123 456 7890',
         data: { age: 35, city: 'Milano' }
     },
     {

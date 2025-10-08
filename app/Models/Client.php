@@ -25,18 +25,18 @@ final class Client extends BaseClient implements AuthorizableContract
     /**
      * Determine if the entity has a given ability.
      *
-     * @param  iterable<string>|string  $ability
+     * @param  iterable|string  $ability
      * @param  mixed  $arguments
      */
     #[\Override]
-    public function can($ability, $arguments = []): bool
+    public function can($ability, mixed $arguments = []): bool
     {
-        if (is_iterable($ability)) {
-            /** @var iterable<string> $ability */
-            return $this->hasAnyPermission($ability);
+        if (is_string($ability)) {
+            return $this->checkPermission($ability);
         }
 
-        return $this->checkPermission($ability);
+        /** @var iterable<string> $ability */
+        return $this->hasAnyPermission($ability);
     }
 
     /**

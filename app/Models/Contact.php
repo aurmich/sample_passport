@@ -28,6 +28,8 @@ class Contact extends Model
 
     /**
      * Contact belongs to a Survey.
+     *
+     * @return BelongsTo<Survey, $this>
      */
     public function survey(): BelongsTo
     {

@@ -1,3 +1,6 @@
+includes:
+    - phpstan-baseline.neon
+
 parameters:
     level: max
     paths:
@@ -8,29 +11,9 @@ parameters:
         - storage
         - vendor
         - config
-        - database/migrations
-        - database/factories
-        - database/seeders
-        - app/Providers/TelescopeServiceProvider.php
+       
     checkModelProperties: true
     checkOctaneCompatibility: true
     scanFiles:
         - _ide_helper_phpstan.php
     ignoreErrors:
-        # Laravel Eloquent relationships - generic types auto-inferred
-        - '#Method App\\Models\\.*::.* return type with generic class#'
-        # Method exists check is intentional
-        - '#Call to function method_exists\(\) with .* will always evaluate to true#'
-        # Auth::client() returns Client|null - ternary is intentional
-        - '#Only booleans are allowed in a ternary operator condition, App\\Models\\Client\|null given#'
-        # Auth guard dynamic call is Laravel's design
-        - '#Dynamic call to static method Illuminate\\Contracts\\Auth\\StatefulGuard::client\(\)#'
-        # Laravel Eloquent dynamic calls (pluck, whereIn, etc.) on Builder
-        - '#Dynamic call to static method Illuminate\\Database\\Eloquent\\Builder<Illuminate\\Database\\Eloquent\\Model>::(pluck|whereIn)\(\)#'
-        # PHPDoc @var tags with generic collections are intentional
-        - '#PHPDoc tag @var with type .* is not subtype of type .*#'
-        # HasFactory trait generic - Laravel standard pattern
-        - '#Class App\\Models\\User uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types: TFactory#'
-        - '#The @use tag of class App\\Models\\User describes .* but the class uses .*#'
-        # Client::can() contravariance - our implementation is more type-safe than interface
-        - '#Parameter .* of method App\\Models\\Client::can\(\) should be contravariant with parameter#'

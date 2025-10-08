@@ -16,9 +16,8 @@ use Spatie\Permission\Traits\HasRoles;
 
 final class User extends Authenticatable implements OAuthenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens;
-
+    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory;
     use HasRoles;
     use Notifiable;
@@ -26,7 +25,7 @@ final class User extends Authenticatable implements OAuthenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var list<string>
+{{ ... }}
      */
     protected $fillable = [
         'name',
@@ -46,6 +45,8 @@ final class User extends Authenticatable implements OAuthenticatable
 
     /**
      * User possiede molti Clients OAuth (per autenticazione API).
+     *
+     * @return MorphMany<Client, $this>
      */
     public function clients(): MorphMany
     {
@@ -54,6 +55,8 @@ final class User extends Authenticatable implements OAuthenticatable
 
     /**
      * User belongs to many Customers (many-to-many).
+     *
+     * @return BelongsToMany<Customer, $this>
      */
     public function customers(): BelongsToMany
     {
@@ -72,11 +75,19 @@ final class User extends Authenticatable implements OAuthenticatable
      */
     public function surveys(): Collection
     {
-        return Survey::whereHas('customers', function (\Illuminate\Database\Eloquent\Builder $query): void {
-            /** @var \Illuminate\Support\Collection<int, int> $customerIds */
-            $customerIds = $this->customers()->pluck('customers.id');
-            $query->whereIn('customers.id', $customerIds);
-        })->get();
+        if ($this->customers->isEmpty()) {
+            return new Collection();
+        }
+
+        $customerIds = $this->customers->pluck('id')->toArray();
+
+        return Survey::query()
+            ->whereHas('customers', static function ($query) use ($customerIds): void {
+                if ($query instanceof \Illuminate\Database\Eloquent\Builder) {
+                    $query->whereIn('customers.id', $customerIds);
+                }
+            })
+            ->get();
     }
 
     /**
